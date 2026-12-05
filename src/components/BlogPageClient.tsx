@@ -178,7 +178,7 @@ export function BlogPageClient() {
                       Written by:
                     </span>
                     <span className="font-semibold text-white">
-                      SimplifyAITools
+                      AI Tool Nest
                     </span>
                   </div>
                   <div>
@@ -446,7 +446,7 @@ export function BlogPageClient() {
 
           <div className="flex flex-col items-start md:items-center shrink-0">
             <a
-              href="mailto:info@simplifyaitools.com?subject=Article%20Submission"
+              href="mailto:info@aitoolnest.com?subject=Article%20Submission"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-xs sm:text-[13px] font-semibold shadow-sm transition-colors"
             >
               <Mail className="w-4 h-4" />

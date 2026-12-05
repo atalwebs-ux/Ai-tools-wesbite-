@@ -220,7 +220,7 @@ export function ArticleCardThumbnail({ type }: { type: BlogArticle["thumbnailTyp
       return (
         <div className="w-full h-full bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#312E81] p-4 flex items-center justify-between text-white">
           <div className="max-w-[56%]">
-            <span className="text-[10px] font-bold text-sky-400">SimplifyAITools</span>
+            <span className="text-[10px] font-bold text-sky-400">AI Tool Nest</span>
             <h4 className="mt-1 text-sm font-extrabold leading-tight">
               5 AI DevOps Tools I Would Actually Use in{" "}
               <span className="text-sky-400">2027</span>

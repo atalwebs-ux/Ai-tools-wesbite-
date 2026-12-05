@@ -27,7 +27,7 @@ export function BrandLogo() {
         </div>
       </div>
       <span className="text-[19px] font-extrabold tracking-tight text-gray-900">
-        Simplify<span className="text-[#F97316]">AI</span>Tools
+        AI <span className="text-[#F97316]">Tool</span> Nest
       </span>
     </Link>
   );

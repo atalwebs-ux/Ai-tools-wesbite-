@@ -35,7 +35,7 @@ export function Footer() {
             <div className="pt-2 flex items-center gap-2 text-[11px] text-gray-500">
               <span>Powered by</span>
               <span className="px-2 py-0.5 rounded bg-gradient-to-r from-orange-500 to-purple-600 text-white font-bold text-[10px]">
-                SimplifyAI
+                AI Tool Nest
               </span>
             </div>
           </div>
@@ -104,8 +104,8 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                <a href="mailto:info@simplifyaitools.com" className="hover:text-[#F97316]">
-                  info@simplifyaitools.com
+                <a href="mailto:info@aitoolnest.com" className="hover:text-[#F97316]">
+                  info@aitoolnest.com
                 </a>
               </li>
               <li className="flex items-center gap-2">
@@ -120,7 +120,7 @@ export function Footer() {
       {/* Bottom Legal Bar */}
       <div className="w-full bg-[#0F172A] text-gray-300 text-[12px] py-4 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>Copyright © 2026 SimplifyAITools. All rights reserved.</p>
+          <p>Copyright © 2026 AI Tool Nest. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-5 text-gray-400">
             <a href="#top" className="hover:text-white transition-colors">
               Terms & Conditions

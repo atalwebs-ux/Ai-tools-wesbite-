@@ -89,7 +89,7 @@ export const ARTICLES: BlogArticle[] = [
     title: "The Best AI Tool Directory to Submit Your AI Tool in 2026",
     excerpt:
       "Whether you are launching an AI SaaS or looking for the right directory to gain traction, here are the top platforms to submit to.",
-    author: "SimplifyAITools",
+    author: "AI Tool Nest",
     date: "Nov 29, 2026",
     readTime: "6 min read",
     views: "1,420",
@@ -102,7 +102,7 @@ export const ARTICLES: BlogArticle[] = [
     title: "How Multi-Agent AI Systems Can Solve Complex Business Problems",
     excerpt:
       "Discover how collaborative AI agents help businesses automate complex operations, manage workflows, and scale faster in 2026.",
-    author: "SimplifyAITools",
+    author: "AI Tool Nest",
     date: "Nov 28, 2026",
     readTime: "8 min read",
     views: "1,185",
@@ -115,7 +115,7 @@ export const ARTICLES: BlogArticle[] = [
     title: "Best AI Video Surveillance Systems in the US Right Now (2026 Guide)",
     excerpt:
       "Looking for smarter security? Compare the leading AI video surveillance systems in the US with real-time alerts and cloud analytics.",
-    author: "SimplifyAITools",
+    author: "AI Tool Nest",
     date: "Nov 27, 2026",
     readTime: "7 min read",
     views: "980",
@@ -206,7 +206,7 @@ export const ARTICLES: BlogArticle[] = [
 
 export const FAQS: FaqItem[] = [
   {
-    question: "What kind of AI tools does SimplifyAITools cover?",
+    question: "What kind of AI tools does AI Tool Nest cover?",
     answer:
       "We cover practical AI tools across productivity, software development, marketing, design, video, customer support, and multi-agent workflows—focusing on real-world utility rather than hype.",
   },

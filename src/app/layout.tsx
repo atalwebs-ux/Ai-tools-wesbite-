@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AI Tools Blog: Reviews, Comparisons, Guides & Insights | SimplifyAITools",
+  title: "AI Tools Blog: Reviews, Comparisons, Guides & Insights | AI Tool Nest",
   description:
     "Read practical articles on how AI tools, new releases, comparisons, workflows and real use cases. Find the content you need before trying a tool or changing the way you work.",
 };
