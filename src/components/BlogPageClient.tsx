@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import Link from "next/link";
 import {
   ArrowDown,
   ArrowLeft,
@@ -14,6 +15,7 @@ import {
 import {
   ARTICLES,
   CATEGORIES,
+  FEATURED_ARTICLE,
   RECENT_POSTS,
   BlogArticle,
 } from "@/data/blogData";
@@ -200,13 +202,13 @@ export function BlogPageClient() {
                     <Sparkles className="w-3 h-3 text-amber-500" />
                     7 min read
                   </span>
-                  <a
-                    href="#articles"
+                  <Link
+                    href={`/blog/${FEATURED_ARTICLE.slug}`}
                     className="px-4 py-1.5 rounded-full bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-semibold shadow-sm inline-flex items-center gap-1 transition-colors"
                   >
                     Read Article
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -225,9 +227,9 @@ export function BlogPageClient() {
 
             <div className="space-y-3.5 flex-1 flex flex-col justify-between">
               {RECENT_POSTS.map((post) => (
-                <a
+                <Link
                   key={post.id}
-                  href="#articles"
+                  href={`/blog/${post.slug}`}
                   className="flex items-center gap-3.5 group rounded-xl p-1.5 -mx-1.5 hover:bg-orange-50/50 transition-colors"
                 >
                   <RecentPostThumb variant={post.thumbVariant} />
@@ -239,7 +241,7 @@ export function BlogPageClient() {
                       {post.date} • {post.readTime}
                     </p>
                   </div>
-                </a>
+                </Link>
               ))}
             </div>
           </div>
@@ -291,19 +293,24 @@ export function BlogPageClient() {
                   className="rounded-2xl border border-gray-200/90 bg-white overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col group"
                 >
                   {/* Thumbnail */}
-                  <div className="relative h-48 w-full overflow-hidden border-b border-gray-100">
+                  <Link
+                    href={`/blog/${article.slug}`}
+                    className="relative h-48 w-full overflow-hidden border-b border-gray-100 block"
+                  >
                     <ArticleCardThumbnail type={article.thumbnailType} />
                     <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[10px] font-semibold text-gray-700 shadow-xs border border-gray-100">
                       {article.readTime}
                     </span>
-                  </div>
+                  </Link>
 
                   {/* Body */}
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <h3 className="text-[15.5px] font-bold text-gray-900 leading-snug group-hover:text-[#F97316] transition-colors line-clamp-2">
-                        {article.title}
-                      </h3>
+                      <Link href={`/blog/${article.slug}`}>
+                        <h3 className="text-[15.5px] font-bold text-gray-900 leading-snug group-hover:text-[#F97316] transition-colors line-clamp-2">
+                          {article.title}
+                        </h3>
+                      </Link>
                       <p className="mt-2 text-[12.5px] text-gray-500 leading-relaxed line-clamp-2">
                         {article.excerpt}
                       </p>
@@ -347,13 +354,13 @@ export function BlogPageClient() {
                           </button>
                         </div>
 
-                        <a
-                          href="#articles"
+                        <Link
+                          href={`/blog/${article.slug}`}
                           className="inline-flex items-center gap-1 text-xs font-semibold text-[#F97316] hover:text-[#EA580C]"
                         >
                           Read more
                           <ArrowRight className="w-3 h-3" />
-                        </a>
+                        </Link>
                       </div>
                     </div>
                   </div>

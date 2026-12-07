@@ -136,6 +136,9 @@ export function RecentPostThumb({ variant }: { variant: RecentPost["thumbVariant
 
 export function ArticleCardThumbnail({ type }: { type: BlogArticle["thumbnailType"] }) {
   switch (type) {
+    case "featured-gemini":
+      return <FeaturedThumbnail />;
+
     case "directory":
       return (
         <div className="w-full h-full bg-gradient-to-br from-[#F0F7FF] via-[#E6F0FF] to-[#FFF4EB] p-4 flex items-center justify-between gap-2">
