@@ -1,150 +1,219 @@
-import React from "react";
-import { Mail, MapPin, Clock, MessageCircle } from "lucide-react";
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, HelpCircle, Mail } from "lucide-react";
 import { BrandLogo } from "./Navbar";
 
 export function Footer() {
+  const [email, setEmail] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleNewsletter = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubmitted(true);
+    setEmail("");
+  };
+
   return (
-    <footer className="w-full bg-[#FAF9F7] border-t border-gray-200/70 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10">
+    <footer className="w-full bg-[#0E0F24] text-gray-300 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-10">
+        {/* Top Row: Brand + Explore AI + Resources */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12">
           {/* Brand Column */}
-          <div className="lg:col-span-4 space-y-4">
-            <BrandLogo />
-            <p className="text-[13px] text-gray-600 leading-relaxed max-w-xs">
-              Discover the best AI tools, compare features, and stay ahead with
-              practical AI workflows and real-world industry insights.
+          <div className="space-y-4">
+            <BrandLogo dark />
+            <p className="text-[13.5px] text-gray-400 leading-relaxed max-w-[230px]">
+              Practical guides and resources to help you discover, understand,
+              and build with AI.
             </p>
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center gap-2.5 pt-1">
+              <a
+                href="#top"
+                aria-label="X"
+                className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-center transition-colors"
+              >
+                X
+              </a>
+              <a
+                href="#top"
+                aria-label="LinkedIn"
+                className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-center transition-colors"
+              >
+                in
+              </a>
+              <a
+                href="mailto:info@aitoolnest.com"
+                aria-label="Email"
+                className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center transition-colors"
+              >
+                <Mail className="w-4 h-4" />
+              </a>
+            </div>
+          </div>
+
+          {/* Explore AI */}
+          <div>
+            <h4 className="text-sm font-bold text-white mb-4">Explore AI</h4>
+            <ul className="space-y-3 text-[13.5px] text-gray-400">
+              {["AI Tools", "AI Models", "AI Agents", "Free AI Tools"].map(
+                (item) => (
+                  <li key={item}>
+                    <Link
+                      href="/#articles"
+                      className="hover:text-white transition-colors"
+                    >
+                      {item}
+                    </Link>
+                  </li>
+                )
+              )}
+            </ul>
+          </div>
+
+          {/* Resources */}
+          <div>
+            <h4 className="text-sm font-bold text-white mb-4">Resources</h4>
+            <ul className="space-y-3 text-[13.5px] text-gray-400">
               {[
-                { label: "X", bg: "bg-gray-900", text: "𝕏" },
-                { label: "Facebook", bg: "bg-[#1877F2]", text: "f" },
-                { label: "Instagram", bg: "bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600", text: "◎" },
-                { label: "YouTube", bg: "bg-[#FF0000]", text: "▶" },
-                { label: "LinkedIn", bg: "bg-[#0A66C2]", text: "in" },
-              ].map((s) => (
-                <a
-                  key={s.label}
-                  href="#top"
-                  aria-label={s.label}
-                  className={`w-7 h-7 rounded-full ${s.bg} text-white text-[11px] font-bold flex items-center justify-center hover:opacity-90 transition-opacity`}
-                >
-                  {s.text}
-                </a>
+                { label: "Blog", href: "/" },
+                { label: "Tutorials", href: "/#articles" },
+                { label: "Tool Reviews", href: "/#articles" },
+                { label: "Comparisons", href: "/#articles" },
+                { label: "AI Guides", href: "/#articles" },
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
+                    className="hover:text-white transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
               ))}
-            </div>
-            <div className="pt-2 flex items-center gap-2 text-[11px] text-gray-500">
-              <span>Powered by</span>
-              <span className="px-2 py-0.5 rounded bg-gradient-to-r from-orange-500 to-purple-600 text-white font-bold text-[10px]">
-                AI Tool Nest
-              </span>
-            </div>
-          </div>
-
-          {/* Explore */}
-          <div className="lg:col-span-2">
-            <h4 className="text-sm font-bold text-gray-900 mb-3.5">Explore</h4>
-            <ul className="space-y-2.5 text-[13px] text-gray-600">
-              {["AI Tools", "AI Agents", "Free Tools", "Submit Tool", "Contact Us"].map(
-                (item) => (
-                  <li key={item}>
-                    <a href="#articles" className="hover:text-[#F97316] transition-colors">
-                      <span className="text-orange-400 mr-1.5">›</span>
-                      {item}
-                    </a>
-                  </li>
-                )
-              )}
             </ul>
           </div>
+        </div>
 
-          {/* Quick Links */}
-          <div className="lg:col-span-2">
-            <h4 className="text-sm font-bold text-gray-900 mb-3.5">Quick Links</h4>
-            <ul className="space-y-2.5 text-[13px] text-gray-600">
-              {["Submit a Tool", "Submit an Article", "About Us", "Privacy & Terms"].map(
-                (item) => (
-                  <li key={item}>
-                    <a href="#articles" className="hover:text-[#F97316] transition-colors">
-                      <span className="text-orange-400 mr-1.5">›</span>
-                      {item}
-                    </a>
-                  </li>
-                )
-              )}
-            </ul>
-          </div>
-
-          {/* Use Cases */}
-          <div className="lg:col-span-2">
-            <h4 className="text-sm font-bold text-gray-900 mb-3.5">Use Cases</h4>
-            <ul className="space-y-2.5 text-[13px] text-gray-600">
+        {/* Second Row: Contribute & Company + Legal & Newsletter */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 pb-12">
+          {/* Contribute & Company */}
+          <div>
+            <h4 className="text-sm font-bold text-white mb-4">
+              Contribute &amp; Company
+            </h4>
+            <ul className="space-y-3 text-[13.5px] text-gray-400">
               {[
-                "AI Tools for Business",
-                "AI Tools for Marketing",
-                "AI Tools for Developers",
-                "AI Tools for Content Creators",
+                "Submit a Tool",
+                "Submit an Article",
+                "Editorial Guidelines",
+                "About Us",
+                "Contact Us",
               ].map((item) => (
                 <li key={item}>
-                  <a href="#articles" className="hover:text-[#F97316] transition-colors">
-                    <span className="text-orange-400 mr-1.5">›</span>
+                  <Link
+                    href="/#contribute"
+                    className="hover:text-white transition-colors"
+                  >
                     {item}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Contact */}
-          <div className="lg:col-span-2">
-            <h4 className="text-sm font-bold text-gray-900 mb-3.5">Contact</h4>
-            <ul className="space-y-2.5 text-[12.5px] text-gray-600">
-              <li className="flex items-start gap-2">
-                <MapPin className="w-3.5 h-3.5 text-orange-500 shrink-0 mt-0.5" />
-                <span>3401 Hartzdale Dr, Camp Hill, PA 17011, United States</span>
-              </li>
-              <li className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                <a href="mailto:info@aitoolnest.com" className="hover:text-[#F97316]">
-                  info@aitoolnest.com
-                </a>
-              </li>
-              <li className="flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5 text-orange-500 shrink-0" />
-                <span>Mon–Fri: 9:00am - 6:00pm</span>
-              </li>
+          {/* Legal & Newsletter */}
+          <div className="md:col-span-2 max-w-md">
+            <h4 className="text-sm font-bold text-white mb-4">
+              Legal &amp; Newsletter
+            </h4>
+            <ul className="space-y-3 text-[13.5px] text-gray-400 mb-6">
+              {["Privacy Policy", "Terms", "Disclaimer", "Refund Policy"].map(
+                (item) => (
+                  <li key={item}>
+                    <a
+                      href="#top"
+                      className="hover:text-white transition-colors"
+                    >
+                      {item}
+                    </a>
+                  </li>
+                )
+              )}
             </ul>
+
+            {/* The Nest Newsletter */}
+            <div>
+              <h5 className="text-[13px] font-bold text-white mb-2.5">
+                The Nest Newsletter
+              </h5>
+              <form
+                onSubmit={handleNewsletter}
+                className="flex items-center gap-2"
+              >
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Your email address"
+                  className="flex-1 h-10 px-3.5 rounded-lg bg-white/5 border border-white/15 text-sm text-white placeholder:text-gray-400 focus:outline-none focus:border-[#6D28D9]"
+                />
+                <button
+                  type="submit"
+                  aria-label="Subscribe"
+                  className="w-10 h-10 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                >
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </form>
+              <p className="mt-2 text-[11.5px] text-gray-400">
+                {submitted
+                  ? "Preview submitted! No email is saved."
+                  : "Signup preview only. No email is saved."}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Copyright Bar */}
+        <div className="pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-[12.5px] text-gray-400">
+            © 2026 AI Tool Nest. All rights reserved.
+          </p>
+          <div className="flex items-center gap-2.5">
+            <a
+              href="#top"
+              aria-label="X"
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-center transition-colors"
+            >
+              X
+            </a>
+            <a
+              href="#top"
+              aria-label="LinkedIn"
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-center transition-colors"
+            >
+              in
+            </a>
+            <a
+              href="mailto:info@aitoolnest.com"
+              aria-label="Email"
+              className="w-9 h-9 rounded-lg border border-white/15 bg-white/5 hover:bg-white/10 text-white flex items-center justify-center transition-colors"
+            >
+              <Mail className="w-4 h-4" />
+            </a>
           </div>
         </div>
       </div>
 
-      {/* Bottom Legal Bar */}
-      <div className="w-full bg-[#0F172A] text-gray-300 text-[12px] py-4 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>Copyright © 2026 AI Tool Nest. All rights reserved.</p>
-          <div className="flex flex-wrap items-center gap-5 text-gray-400">
-            <a href="#top" className="hover:text-white transition-colors">
-              Terms & Conditions
-            </a>
-            <a href="#top" className="hover:text-white transition-colors">
-              Privacy Policy
-            </a>
-            <a href="#top" className="hover:text-white transition-colors">
-              Refund Policy
-            </a>
-            <a href="#top" className="hover:text-white transition-colors">
-              Disclaimer
-            </a>
-          </div>
-        </div>
-      </div>
-
-      {/* Floating Support Chat Button */}
+      {/* Floating Help Icon Bottom Right */}
       <button
         type="button"
-        aria-label="Chat Support"
-        className="fixed bottom-4 left-4 z-30 w-10 h-10 rounded-full bg-[#F97316] hover:bg-[#EA580C] text-white shadow-lg flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+        aria-label="Help"
+        className="fixed bottom-4 right-4 z-30 w-9 h-9 rounded-full bg-[#1F2937] hover:bg-[#374151] text-gray-300 border border-white/15 shadow-lg flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
       >
-        <MessageCircle className="w-5 h-5" />
+        <HelpCircle className="w-4.5 h-4.5" />
       </button>
     </footer>
   );
