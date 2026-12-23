@@ -1,192 +1,308 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronDown, Layers, Menu, Search, X } from "lucide-react";
+import { ChevronDown, Layers, Menu, Search, X, ArrowRight } from "lucide-react";
+import { ALL_ARTICLES, CATEGORIES } from "@/data/blogData";
 
 export function BrandLogo({ dark = false }: { dark?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5 group">
-      <div className="w-8 h-8 rounded-lg bg-[#6D28D9] flex items-center justify-center shadow-xs">
-        <Layers className="w-4.5 h-4.5 text-white" />
-      </div>
+    <Link
+      href="/"
+      aria-label="AI Tool Nest home"
+      className={`inline-flex min-h-11 shrink-0 items-center gap-2.5 ${
+        dark ? "text-ivory" : "text-forest"
+      }`}
+    >
       <span
-        className={`text-[18px] font-extrabold tracking-tight ${
-          dark ? "text-white" : "text-gray-900"
+        className={`grid size-9 place-items-center overflow-hidden sm:size-10 border ${
+          dark
+            ? "border-ivory/25 bg-ivory/10 text-ivory"
+            : "border-rule bg-white text-forest"
         }`}
       >
-        AI Tool Nest
+        <Layers className="w-5 h-5" />
+      </span>
+      <span className="font-display text-[19px] font-bold leading-none tracking-[-0.04em] sm:text-[23px]">
+        AI Tool{" "}
+        <span className={dark ? "text-[#d5b392]" : "text-bronze"}>Nest</span>
+        <span className="text-[15px]">.</span>
       </span>
     </Link>
   );
 }
 
-const EXPLORE_ITEMS = [
-  { label: "AI Tools", href: "/#articles" },
-  { label: "AI Models", href: "/#articles" },
-  { label: "AI Agents", href: "/#articles" },
-  { label: "Free AI Tools", href: "/#articles" },
-];
-
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [exploreOpen, setExploreOpen] = useState(false);
+  const [catOpen, setCatOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [query, setQuery] = useState("");
+
+  const searchResults = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return ALL_ARTICLES.slice(0, 5);
+    return ALL_ARTICLES.filter(
+      (a) =>
+        a.title.toLowerCase().includes(q) ||
+        a.excerpt.toLowerCase().includes(q) ||
+        a.category.toLowerCase().includes(q)
+    );
+  }, [query]);
 
   return (
-    <header className="w-full sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        <BrandLogo />
+    <>
+      <header className="relative z-30 border-b border-rule bg-ivory">
+        <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 flex min-h-[77px] items-center justify-between gap-2 sm:gap-4 xl:gap-7">
+          <BrandLogo />
 
-        {/* Desktop Nav */}
-        <nav className="hidden lg:flex items-center gap-1 text-[14px] font-medium text-gray-700">
-          {/* Explore AI Dropdown */}
-          <div
-            className="relative"
-            onMouseEnter={() => setExploreOpen(true)}
-            onMouseLeave={() => setExploreOpen(false)}
+          {/* Desktop Navigation */}
+          <nav
+            aria-label="Main navigation"
+            className="hidden min-[1160px]:flex items-center gap-4 xl:gap-6"
           >
+            <Link
+              href="/"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-forest hover:underline hover:underline-offset-4"
+            >
+              Home
+            </Link>
+
+            {/* Categories Dropdown */}
+            <div
+              className="relative"
+              onMouseEnter={() => setCatOpen(true)}
+              onMouseLeave={() => setCatOpen(false)}
+            >
+              <button
+                type="button"
+                aria-expanded={catOpen}
+                aria-haspopup="true"
+                onClick={() => setCatOpen((prev) => !prev)}
+                className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4 cursor-pointer"
+              >
+                Categories
+                <ChevronDown
+                  className={`w-4 h-4 shrink-0 transition-transform ${
+                    catOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {catOpen && (
+                <div className="absolute left-0 top-full pt-1 w-60 z-50">
+                  <div className="border border-rule bg-white shadow-lg py-2">
+                    {CATEGORIES.map((cat) => (
+                      <Link
+                        key={cat.slug}
+                        href={`/category/${cat.slug}`}
+                        onClick={() => setCatOpen(false)}
+                        className="block px-4 py-2.5 text-sm font-medium text-charcoal hover:bg-sand hover:text-forest transition-colors"
+                      >
+                        {cat.label}
+                      </Link>
+                    ))}
+                    <div className="my-1 border-t border-rule" />
+                    <Link
+                      href="/category/all"
+                      onClick={() => setCatOpen(false)}
+                      className="block px-4 py-2.5 text-sm font-semibold text-forest hover:bg-sand transition-colors"
+                    >
+                      All Articles
+                    </Link>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <Link
+              href="/gallery"
+              className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
+            >
+              Gallery
+            </Link>
+            <Link
+              href="/about"
+              className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
+            >
+              About
+            </Link>
+            <Link
+              href="/contact"
+              className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
+            >
+              Contact
+            </Link>
+            <Link
+              href="/privacy-policy"
+              className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/terms"
+              className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
+            >
+              Terms &amp; Conditions
+            </Link>
+          </nav>
+
+          {/* Right Controls: Search + Mobile Menu */}
+          <div className="flex shrink-0 items-center">
             <button
               type="button"
-              onClick={() => setExploreOpen((prev) => !prev)}
-              className="px-3 py-2 rounded-lg hover:text-gray-900 hover:bg-gray-50 transition-colors inline-flex items-center gap-1 cursor-pointer"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search articles"
+              className="flex min-h-11 min-w-11 items-center justify-center gap-2 text-sm font-semibold text-forest hover:bg-white min-[1160px]:pl-3 min-[1160px]:border-l min-[1160px]:border-rule cursor-pointer"
             >
-              Explore AI
-              <ChevronDown
-                className={`w-3.5 h-3.5 text-gray-500 transition-transform ${
-                  exploreOpen ? "rotate-180" : ""
-                }`}
-              />
+              <Search className="w-5 h-5 shrink-0" />
+              <span className="hidden xl:inline">Search</span>
             </button>
 
-            {exploreOpen && (
-              <div className="absolute left-0 top-full pt-1.5 w-48 z-50">
-                <div className="rounded-xl bg-white border border-gray-100 shadow-lg py-2">
-                  {EXPLORE_ITEMS.map((item) => (
-                    <Link
-                      key={item.label}
-                      href={item.href}
-                      onClick={() => setExploreOpen(false)}
-                      className="block px-4 py-2.5 text-[13.5px] font-medium text-gray-700 hover:bg-violet-50 hover:text-[#6D28D9] transition-colors"
-                    >
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            )}
+            <button
+              type="button"
+              aria-label="Open menu"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="grid size-11 place-items-center text-forest hover:bg-white min-[1160px]:hidden cursor-pointer"
+            >
+              {mobileOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
+            </button>
           </div>
-
-          <Link
-            href="/"
-            className="px-3.5 py-1.5 rounded-lg text-gray-900 font-semibold hover:bg-gray-50 transition-colors"
-          >
-            Blog
-          </Link>
-          <Link
-            href="/#articles"
-            className="px-3 py-2 rounded-lg hover:text-gray-900 hover:bg-gray-50 transition-colors"
-          >
-            Tutorials
-          </Link>
-          <Link
-            href="/#articles"
-            className="px-3 py-2 rounded-lg hover:text-gray-900 hover:bg-gray-50 transition-colors"
-          >
-            For Builders
-          </Link>
-          <Link
-            href="/#contribute"
-            className="px-3 py-2 rounded-lg hover:text-gray-900 hover:bg-gray-50 transition-colors"
-          >
-            About Us
-          </Link>
-        </nav>
-
-        {/* Right Actions */}
-        <div className="hidden lg:flex items-center gap-3">
-          <a
-            href="/#articles"
-            aria-label="Search articles"
-            className="p-2 rounded-lg text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-colors"
-          >
-            <Search className="w-4.5 h-4.5" />
-          </a>
-          <Link
-            href="/#contribute"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-[13.5px] font-semibold shadow-xs transition-colors"
-          >
-            Submit an Article
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
         </div>
 
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen(!mobileOpen)}
-          className="lg:hidden p-2 rounded-lg text-gray-700 hover:bg-gray-100"
-          aria-label="Toggle Menu"
-        >
-          {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
-      </div>
-
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden border-t border-gray-100 bg-white px-4 py-4 space-y-2 text-sm font-medium text-gray-700">
-          <div className="space-y-1 pb-2 border-b border-gray-100">
-            <p className="px-3 py-1 text-xs font-bold uppercase tracking-wider text-gray-400">
-              Explore AI
-            </p>
-            {EXPLORE_ITEMS.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className="block px-3 py-2 rounded-lg hover:bg-gray-50"
-              >
-                {item.label}
-              </Link>
-            ))}
+        {/* Mobile Menu Drawer */}
+        {mobileOpen && (
+          <div className="min-[1160px]:hidden border-t border-rule bg-ivory px-5 py-4 space-y-1 text-sm">
+            <Link
+              href="/"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2.5 font-semibold text-forest"
+            >
+              Home
+            </Link>
+            <Link
+              href="/category/all"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+            >
+              Categories (All Articles)
+            </Link>
+            <div className="pl-3 space-y-1 border-l border-rule ml-1">
+              {CATEGORIES.map((cat) => (
+                <Link
+                  key={cat.slug}
+                  href={`/category/${cat.slug}`}
+                  onClick={() => setMobileOpen(false)}
+                  className="block py-1.5 text-xs text-muted hover:text-forest"
+                >
+                  {cat.label}
+                </Link>
+              ))}
+            </div>
+            <Link
+              href="/gallery"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+            >
+              Gallery
+            </Link>
+            <Link
+              href="/about"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+            >
+              About
+            </Link>
+            <Link
+              href="/contact"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+            >
+              Contact
+            </Link>
+            <Link
+              href="/privacy-policy"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+            >
+              Privacy Policy
+            </Link>
+            <Link
+              href="/terms"
+              onClick={() => setMobileOpen(false)}
+              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+            >
+              Terms &amp; Conditions
+            </Link>
           </div>
-          <Link
-            href="/"
-            onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2 rounded-lg bg-violet-50 text-[#6D28D9] font-semibold"
+        )}
+      </header>
+
+      {/* Search Modal */}
+      {searchOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-charcoal/50 backdrop-blur-xs flex items-start justify-center pt-20 px-4"
+          onClick={() => setSearchOpen(false)}
+        >
+          <div
+            className="w-full max-w-2xl bg-ivory border border-rule shadow-2xl p-5 sm:p-6"
+            onClick={(e) => e.stopPropagation()}
           >
-            Blog
-          </Link>
-          <Link
-            href="/#articles"
-            onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2 rounded-lg hover:bg-gray-50"
-          >
-            Tutorials
-          </Link>
-          <Link
-            href="/#articles"
-            onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2 rounded-lg hover:bg-gray-50"
-          >
-            For Builders
-          </Link>
-          <Link
-            href="/#contribute"
-            onClick={() => setMobileOpen(false)}
-            className="block px-3 py-2 rounded-lg hover:bg-gray-50"
-          >
-            About Us
-          </Link>
-          <Link
-            href="/#contribute"
-            onClick={() => setMobileOpen(false)}
-            className="w-full mt-2 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#6D28D9] text-white font-semibold"
-          >
-            Submit an Article
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
+            <div className="flex items-center justify-between border-b border-rule pb-3 mb-4">
+              <div className="flex items-center gap-2.5 flex-1">
+                <Search className="w-4.5 h-4.5 text-forest shrink-0" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search AI tools, prompts, RAG, DevOps guides..."
+                  className="w-full bg-transparent text-sm text-charcoal placeholder:text-muted focus:outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(false)}
+                aria-label="Close search"
+                className="p-1.5 text-muted hover:text-charcoal cursor-pointer"
+              >
+                <X className="w-4.5 h-4.5" />
+              </button>
+            </div>
+
+            <div className="space-y-2 max-h-80 overflow-y-auto">
+              {searchResults.length === 0 ? (
+                <p className="text-sm text-muted py-6 text-center">
+                  No articles matched &ldquo;{query}&rdquo;.
+                </p>
+              ) : (
+                searchResults.map((article) => (
+                  <Link
+                    key={article.id}
+                    href={`/blog/${article.slug}`}
+                    onClick={() => setSearchOpen(false)}
+                    className="flex items-center justify-between gap-3 p-3 bg-white border border-rule hover:border-forest transition-colors group"
+                  >
+                    <div>
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
+                        {article.category}
+                      </span>
+                      <h4 className="font-display text-sm font-bold text-charcoal group-hover:text-forest">
+                        {article.title}
+                      </h4>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-forest shrink-0" />
+                  </Link>
+                ))
+              )}
+            </div>
+          </div>
         </div>
       )}
-    </header>
+    </>
   );
 }

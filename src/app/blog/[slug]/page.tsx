@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { BlogDetailClient } from "@/components/BlogDetailClient";
-import { ALL_ARTICLES, ARTICLES, getArticleBySlug } from "@/data/blogData";
+import { ALL_ARTICLES, getArticleBySlug } from "@/data/blogData";
 
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
@@ -41,13 +41,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     notFound();
   }
 
-  const relatedArticles = ARTICLES.filter((a) => a.slug !== article.slug).slice(
-    0,
-    3
-  );
+  const relatedArticles = ALL_ARTICLES.filter(
+    (a) => a.slug !== article.slug
+  ).slice(0, 3);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-gray-900">
+    <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
       <Navbar />
       <BlogDetailClient article={article} relatedArticles={relatedArticles} />
       <Footer />

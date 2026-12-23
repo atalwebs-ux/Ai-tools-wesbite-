@@ -6,6 +6,13 @@ export interface ArticleSection {
   tip?: string;
 }
 
+export interface CategoryInfo {
+  label: string;
+  slug: string;
+  icon: "tools" | "models" | "agents" | "workflows" | "prompts" | "coding";
+  description: string;
+}
+
 export interface BlogArticle {
   id: string;
   slug: string;
@@ -16,7 +23,11 @@ export interface BlogArticle {
   date: string;
   readTime: string;
   views: string;
+  reads: number;
   category: string;
+  categorySlug: string;
+  stage?: "Plan" | "Build" | "Scale";
+  featured?: boolean;
   thumbnailType:
     | "featured-gemini"
     | "directory"
@@ -33,128 +44,48 @@ export interface BlogArticle {
   sections: ArticleSection[];
 }
 
-export interface RecentPost {
-  id: string;
-  slug: string;
-  title: string;
-  date: string;
-  readTime: string;
-  thumbVariant: "nemo" | "canva" | "agent" | "smallbiz" | "trends";
-}
-
-export interface FaqItem {
-  question: string;
-  answer: string;
-}
-
-export const CATEGORIES = [
-  "All Topics",
-  "How-to & Guides",
-  "New Tools",
-  "Workflows & Automation",
-  "Chatbots & LLMs",
-  "For Founders & Builders",
-  "Tool Reviews",
-  "Tool Comparisons",
-] as const;
-
-export const FEATURED_ARTICLE: BlogArticle = {
-  id: "featured",
-  slug: "7-gemini-prompts-to-restore-old-photos",
-  title:
-    "7 Gemini Prompts to Restore Old Photos (with Before and After Samples)",
-  excerpt:
-    "Learn how to repair scratches, fix faded colors, sharpen blurry portraits, and preserve authentic facial details using 7 tested Google Gemini prompts.",
-  author: "AI Tool Nest",
-  authorRole: "Editorial Team",
-  date: "Dec 5, 2026",
-  readTime: "7 min read",
-  views: "4,820",
-  category: "How-to & Guides",
-  thumbnailType: "featured-gemini",
-  tags: ["Google Gemini", "Photo Restoration", "AI Prompts", "Image Editing"],
-  takeaways: [
-    "Always specify 'preserve original facial structure and expression' so Gemini does not alter identity.",
-    "Run damage removal (scratches, dust, creases) before asking for colorization or lighting enhancement.",
-    "Use high-resolution scans (600 DPI+) for the cleanest texture recovery.",
-  ],
-  sections: [
-    {
-      id: "why-gemini-works",
-      heading: "Why Google Gemini Works So Well for Photo Restoration",
-      paragraphs: [
-        "Older family photographs often suffer from yellowing, creases, dust spots, and soft focus. Traditional manual retouching in Photoshop can take hours per photo, whereas modern multimodal models like Google Gemini can understand both the damage and the underlying subject.",
-        "The secret is giving Gemini structured, constraint-based prompts so it repairs artifacts without inventing unnatural skin textures or changing a person's likeness.",
-      ],
-    },
-    {
-      id: "top-prompts",
-      heading: "The 7 Tested Prompts for Clean Restoration",
-      paragraphs: [
-        "Below are the exact prompt patterns we tested across vintage portraits, torn Polaroids, and faded black-and-white prints.",
-      ],
-      bullets: [
-        "Prompt 1 — Scratch & Crease Removal: 'Remove all physical scratches, fold lines, dust specks, and paper tears while preserving 100% of the original facial features and clothing details.'",
-        "Prompt 2 — Natural Colorization: 'Colorize this black-and-white portrait with realistic, period-accurate skin tones, natural hair color, and subtle fabric hues without oversaturation.'",
-        "Prompt 3 — Deblur & Sharpness Recovery: 'Gently sharpen out-of-focus edges around the eyes, hair, and collar while keeping natural film grain intact.'",
-        "Prompt 4 — Faded Contrast Balance: 'Restore tonal range, deepen washed-out shadows, and balance highlights without blowing out bright areas.'",
-        "Prompt 5 — Missing Corner Reconstruction: 'Reconstruct the torn background edge seamlessly to match the studio backdrop texture and lighting.'",
-        "Prompt 6 — Studio Lighting Cleanup: 'Reduce harsh flash glare and uneven sepia staining while keeping authentic vintage warmth.'",
-        "Prompt 7 — Print-Ready Upscale: 'Enhance fine details for a clean 300 DPI archival print without adding artificial plastic smoothing.'",
-      ],
-      tip: "Pro Tip: If a photo has heavy damage AND needs colorization, run Prompt 1 first, download the clean monochrome image, and then apply Prompt 2 in a second pass.",
-    },
-    {
-      id: "best-practices",
-      heading: "Common Mistakes to Avoid",
-      paragraphs: [
-        "Avoid vague instructions like 'make this look modern and HD.' That phrasing often triggers aggressive smoothing that erases wrinkles, freckles, and authentic period character.",
-        "Instead, anchor every prompt with preservation constraints and inspect the before/after side by side before saving your final archive.",
-      ],
-    },
-  ],
-};
-
-export const RECENT_POSTS: RecentPost[] = [
+export const CATEGORIES: CategoryInfo[] = [
   {
-    id: "r1",
-    slug: "how-multi-agent-ai-systems-solve-complex-business-problems",
-    title: "Nvidia Nemo: What It Is and How It Can Help",
-    date: "Dec 4, 2026",
-    readTime: "6 min read",
-    thumbVariant: "nemo",
+    label: "AI Tools",
+    slug: "ai-tools",
+    icon: "tools",
+    description:
+      "Curated reviews and practical guides to the best AI software for everyday work.",
   },
   {
-    id: "r2",
-    slug: "tested-6-web-scraping-apis-2026",
-    title: "Canva vs. Adobe Express: Which Is Better for Your Workflow?",
-    date: "Dec 3, 2026",
-    readTime: "7 min read",
-    thumbVariant: "canva",
+    label: "AI Models",
+    slug: "ai-models",
+    icon: "models",
+    description:
+      "Deep dives into foundation models, benchmarks, pricing, and multimodal capabilities.",
   },
   {
-    id: "r3",
-    slug: "what-is-eval-driven-development-ai-agents",
-    title: "How to Build an AI Agent in 2026: A Step-by-Step Tutorial",
-    date: "Dec 2, 2026",
-    readTime: "9 min read",
-    thumbVariant: "agent",
+    label: "AI Agents",
+    slug: "ai-agents",
+    icon: "agents",
+    description:
+      "Autonomous agents, multi-agent orchestration, and real-world business automation.",
   },
   {
-    id: "r4",
-    slug: "best-ai-tool-directory-submit-2026",
-    title: "Best AI Tools for Small Businesses in 2026: The Ultimate Guide",
-    date: "Dec 1, 2026",
-    readTime: "8 min read",
-    thumbVariant: "smallbiz",
+    label: "Workflows & Automation",
+    slug: "workflows",
+    icon: "workflows",
+    description:
+      "End-to-end AI pipelines, no-code integrations, and team productivity systems.",
   },
   {
-    id: "r5",
-    slug: "5-ai-devops-tools-actually-use-2027",
-    title: "2026 AI Industry Trends: What's Next for AI in 2027?",
-    date: "Nov 30, 2026",
-    readTime: "5 min read",
-    thumbVariant: "trends",
+    label: "Prompt Engineering",
+    slug: "prompt-engineering",
+    icon: "prompts",
+    description:
+      "Tested prompt patterns, context curation, and structured output techniques.",
+  },
+  {
+    label: "AI Coding & Dev",
+    slug: "ai-coding",
+    icon: "coding",
+    description:
+      "Developer tools, RAG architectures, eval-driven development, and DevOps AI.",
   },
 ];
 
@@ -193,7 +124,67 @@ function buildDefaultSections(title: string, excerpt: string): ArticleSection[] 
   ];
 }
 
-export const ARTICLES: BlogArticle[] = [
+export const ALL_ARTICLES: BlogArticle[] = [
+  {
+    id: "featured",
+    slug: "7-gemini-prompts-to-restore-old-photos",
+    title:
+      "7 Gemini Prompts to Restore Old Photos (with Before and After Samples)",
+    excerpt:
+      "Learn how to repair scratches, fix faded colors, sharpen blurry portraits, and preserve authentic facial details using 7 tested Google Gemini prompts.",
+    author: "AI Tool Nest",
+    authorRole: "Editorial Team",
+    date: "Dec 16, 2026",
+    readTime: "7 min read",
+    views: "5,200",
+    reads: 5200,
+    category: "Prompt Engineering",
+    categorySlug: "prompt-engineering",
+    featured: true,
+    stage: "Plan",
+    thumbnailType: "featured-gemini",
+    tags: ["Google Gemini", "Photo Restoration", "AI Prompts", "Image Editing"],
+    takeaways: [
+      "Always specify 'preserve original facial structure and expression' so Gemini does not alter identity.",
+      "Run damage removal (scratches, dust, creases) before asking for colorization or lighting enhancement.",
+      "Use high-resolution scans (600 DPI+) for the cleanest texture recovery.",
+    ],
+    sections: [
+      {
+        id: "why-gemini-works",
+        heading: "Why Google Gemini Works So Well for Photo Restoration",
+        paragraphs: [
+          "Older family photographs often suffer from yellowing, creases, dust spots, and soft focus. Traditional manual retouching in Photoshop can take hours per photo, whereas modern multimodal models like Google Gemini can understand both the damage and the underlying subject.",
+          "The secret is giving Gemini structured, constraint-based prompts so it repairs artifacts without inventing unnatural skin textures or changing a person's likeness.",
+        ],
+      },
+      {
+        id: "top-prompts",
+        heading: "The 7 Tested Prompts for Clean Restoration",
+        paragraphs: [
+          "Below are the exact prompt patterns we tested across vintage portraits, torn Polaroids, and faded black-and-white prints.",
+        ],
+        bullets: [
+          "Prompt 1 — Scratch & Crease Removal: 'Remove all physical scratches, fold lines, dust specks, and paper tears while preserving 100% of the original facial features and clothing details.'",
+          "Prompt 2 — Natural Colorization: 'Colorize this black-and-white portrait with realistic, period-accurate skin tones, natural hair color, and subtle fabric hues without oversaturation.'",
+          "Prompt 3 — Deblur & Sharpness Recovery: 'Gently sharpen out-of-focus edges around the eyes, hair, and collar while keeping natural film grain intact.'",
+          "Prompt 4 — Faded Contrast Balance: 'Restore tonal range, deepen washed-out shadows, and balance highlights without blowing out bright areas.'",
+          "Prompt 5 — Missing Corner Reconstruction: 'Reconstruct the torn background edge seamlessly to match the studio backdrop texture and lighting.'",
+          "Prompt 6 — Studio Lighting Cleanup: 'Reduce harsh flash glare and uneven sepia staining while keeping authentic vintage warmth.'",
+          "Prompt 7 — Print-Ready Upscale: 'Enhance fine details for a clean 300 DPI archival print without adding artificial plastic smoothing.'",
+        ],
+        tip: "Pro Tip: If a photo has heavy damage AND needs colorization, run Prompt 1 first, download the clean monochrome image, and then apply Prompt 2 in a second pass.",
+      },
+      {
+        id: "best-practices",
+        heading: "Common Mistakes to Avoid",
+        paragraphs: [
+          "Avoid vague instructions like 'make this look modern and HD.' That phrasing often triggers aggressive smoothing that erases wrinkles, freckles, and authentic period character.",
+          "Instead, anchor every prompt with preservation constraints and inspect the before/after side by side before saving your final archive.",
+        ],
+      },
+    ],
+  },
   {
     id: "1",
     slug: "best-ai-tool-directory-submit-2026",
@@ -202,10 +193,14 @@ export const ARTICLES: BlogArticle[] = [
       "Whether you are launching an AI SaaS or looking for the right directory to gain traction, here are the top platforms to submit to.",
     author: "AI Tool Nest",
     authorRole: "Editorial Team",
-    date: "Nov 29, 2026",
+    date: "Dec 11, 2026",
     readTime: "6 min read",
-    views: "1,420",
-    category: "For Founders & Builders",
+    views: "4,990",
+    reads: 4990,
+    category: "AI Tools",
+    categorySlug: "ai-tools",
+    featured: true,
+    stage: "Plan",
     thumbnailType: "directory",
     tags: ["AI Directories", "SaaS Launch", "Growth", "Founders"],
     takeaways: [
@@ -226,10 +221,14 @@ export const ARTICLES: BlogArticle[] = [
       "Discover how collaborative AI agents help businesses automate complex operations, manage workflows, and scale faster in 2026.",
     author: "AI Tool Nest",
     authorRole: "Editorial Team",
-    date: "Nov 28, 2026",
+    date: "Dec 9, 2026",
     readTime: "8 min read",
-    views: "1,185",
-    category: "Workflows & Automation",
+    views: "4,780",
+    reads: 4780,
+    category: "AI Agents",
+    categorySlug: "ai-agents",
+    featured: true,
+    stage: "Build",
     thumbnailType: "multi-agent",
     tags: ["Multi-Agent", "Automation", "AI Workflows", "Enterprise"],
     takeaways: [
@@ -250,10 +249,13 @@ export const ARTICLES: BlogArticle[] = [
       "Looking for smarter security? Compare the leading AI video surveillance systems in the US with real-time alerts and cloud analytics.",
     author: "AI Tool Nest",
     authorRole: "Editorial Team",
-    date: "Nov 27, 2026",
+    date: "Dec 6, 2026",
     readTime: "7 min read",
-    views: "980",
-    category: "Tool Reviews",
+    views: "4,570",
+    reads: 4570,
+    category: "AI Tools",
+    categorySlug: "ai-tools",
+    stage: "Scale",
     thumbnailType: "surveillance",
     tags: ["Computer Vision", "Security", "Video AI", "Tool Reviews"],
     takeaways: [
@@ -274,10 +276,13 @@ export const ARTICLES: BlogArticle[] = [
       "A practical look at the AI DevOps tools that reduce deployment friction, catch incidents faster, and actually save engineering time.",
     author: "Ayush Jha",
     authorRole: "Senior AI Engineer",
-    date: "Nov 26, 2026",
+    date: "Dec 4, 2026",
     readTime: "6 min read",
-    views: "2,110",
-    category: "New Tools",
+    views: "4,360",
+    reads: 4360,
+    category: "AI Coding & Dev",
+    categorySlug: "ai-coding",
+    stage: "Build",
     thumbnailType: "devops",
     tags: ["DevOps", "CI/CD", "Incident Response", "Engineering"],
     takeaways: [
@@ -298,10 +303,13 @@ export const ARTICLES: BlogArticle[] = [
       "Comparing the top 6 web scraping APIs on speed, JS rendering, anti-bot bypass, and pricing so you can pick the right stack.",
     author: "Ayush Jha",
     authorRole: "Senior AI Engineer",
-    date: "Nov 25, 2026",
+    date: "Nov 29, 2026",
     readTime: "9 min read",
-    views: "1,840",
-    category: "Tool Comparisons",
+    views: "3,840",
+    reads: 3840,
+    category: "Workflows & Automation",
+    categorySlug: "workflows",
+    stage: "Scale",
     thumbnailType: "scraping",
     tags: ["Web Scraping", "APIs", "Data Pipelines", "Benchmarks"],
     takeaways: [
@@ -324,8 +332,10 @@ export const ARTICLES: BlogArticle[] = [
     authorRole: "Senior AI Engineer",
     date: "Nov 24, 2026",
     readTime: "7 min read",
-    views: "2,540",
-    category: "Chatbots & LLMs",
+    views: "3,540",
+    reads: 3540,
+    category: "AI Models",
+    categorySlug: "ai-models",
     thumbnailType: "rag-fail",
     tags: ["RAG", "Embeddings", "Vector Search", "LLMs"],
     takeaways: [
@@ -350,7 +360,9 @@ export const ARTICLES: BlogArticle[] = [
     date: "Nov 22, 2026",
     readTime: "8 min read",
     views: "3,120",
-    category: "How-to & Guides",
+    reads: 3120,
+    category: "Prompt Engineering",
+    categorySlug: "prompt-engineering",
     thumbnailType: "prompt-context-harness",
     tags: ["Prompt Engineering", "Context Engineering", "AI Architecture"],
     takeaways: [
@@ -374,8 +386,10 @@ export const ARTICLES: BlogArticle[] = [
     authorRole: "Senior AI Engineer",
     date: "Nov 20, 2026",
     readTime: "7 min read",
-    views: "1,950",
-    category: "Chatbots & LLMs",
+    views: "2,950",
+    reads: 2950,
+    category: "AI Models",
+    categorySlug: "ai-models",
     thumbnailType: "rag-alternatives",
     tags: ["RAG Alternatives", "Long Context", "Agentic Search", "LLMs"],
     takeaways: [
@@ -398,8 +412,10 @@ export const ARTICLES: BlogArticle[] = [
     authorRole: "Senior AI Engineer",
     date: "Nov 18, 2026",
     readTime: "6 min read",
-    views: "1,675",
-    category: "For Founders & Builders",
+    views: "2,675",
+    reads: 2675,
+    category: "AI Agents",
+    categorySlug: "ai-agents",
     thumbnailType: "eval-driven",
     tags: ["Evals", "AI Agents", "Quality Assurance", "Builders"],
     takeaways: [
@@ -414,41 +430,21 @@ export const ARTICLES: BlogArticle[] = [
   },
 ];
 
-export const ALL_ARTICLES: BlogArticle[] = [FEATURED_ARTICLE, ...ARTICLES];
+export const FEATURED_ARTICLES = ALL_ARTICLES.filter((a) => a.featured);
+export const LATEST_ARTICLES = ALL_ARTICLES.slice(0, 6);
+export const POPULAR_ARTICLES = [...ALL_ARTICLES]
+  .sort((a, b) => b.reads - a.reads)
+  .slice(0, 5);
 
 export function getArticleBySlug(slug: string): BlogArticle | undefined {
   return ALL_ARTICLES.find((article) => article.slug === slug);
 }
 
-export const FAQS: FaqItem[] = [
-  {
-    question: "What kind of AI tools does AI Tool Nest cover?",
-    answer:
-      "We cover practical AI tools across productivity, software development, marketing, design, video, customer support, and multi-agent workflows—focusing on real-world utility rather than hype.",
-  },
-  {
-    question: "Are your tool reviews sponsored or biased?",
-    answer:
-      "No. Our editorial reviews and comparisons are independent and hands-on. If an article ever includes an affiliate link or sponsored placement, it is clearly disclosed.",
-  },
-  {
-    question: "How can I submit my AI tool to be featured or reviewed?",
-    answer:
-      "Click the 'Submit a Tool' button at the top of the page or in the footer to share your product details, pricing, and key use cases with our editorial team.",
-  },
-  {
-    question: "Do you accept guest posts or expert contributions?",
-    answer:
-      "Yes! Builders, practitioners, and AI researchers can submit practical guides, benchmarks, and case studies via the 'Submit an Article' workflow.",
-  },
-  {
-    question: "How often do you publish new articles?",
-    answer:
-      "We publish new tutorials, tool comparisons, and deep dives multiple times a week so you stay up to date with fast-moving AI releases.",
-  },
-  {
-    question: "How can I get updates without checking the blog?",
-    answer:
-      "You can subscribe to our weekly AI Newsletter from the top navigation bar to get our best tool picks and guides delivered directly to your inbox.",
-  },
-];
+export function getCategoryBySlug(slug: string): CategoryInfo | undefined {
+  return CATEGORIES.find((c) => c.slug === slug);
+}
+
+export function getArticlesByCategory(slug: string): BlogArticle[] {
+  if (slug === "all") return ALL_ARTICLES;
+  return ALL_ARTICLES.filter((a) => a.categorySlug === slug);
+}

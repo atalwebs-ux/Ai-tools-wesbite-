@@ -1,245 +1,597 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowDown,
-  ArrowLeft,
   ArrowRight,
-  Bookmark,
-  ChevronDown,
-  Eye,
-  Mail,
+  ArrowUpRight,
+  Bot,
+  Check,
+  Code2,
+  Cpu,
   Sparkles,
+  Workflow,
+  Wrench,
 } from "lucide-react";
 import {
-  ARTICLES,
+  ALL_ARTICLES,
   CATEGORIES,
-  FEATURED_ARTICLE,
-  RECENT_POSTS,
-  BlogArticle,
+  FEATURED_ARTICLES,
+  LATEST_ARTICLES,
+  POPULAR_ARTICLES,
+  CategoryInfo,
 } from "@/data/blogData";
 import {
   ArticleCardThumbnail,
-  FeaturedThumbnail,
-  RecentPostThumb,
+  EditorialHeroIllustration,
 } from "./ArticleThumbnails";
 
-export function BlogPageClient() {
-  const [selectedCategory, setSelectedCategory] = useState<string>("All Topics");
-  const [savedIds, setSavedIds] = useState<string[]>([]);
-  const [showSavedOnly, setShowSavedOnly] = useState(false);
-  const [currentPage, setCurrentPage] = useState(1);
+function CategoryIcon({ icon }: { icon: CategoryInfo["icon"] }) {
+  switch (icon) {
+    case "tools":
+      return <Wrench className="w-5 h-5" />;
+    case "models":
+      return <Cpu className="w-5 h-5" />;
+    case "agents":
+      return <Bot className="w-5 h-5" />;
+    case "workflows":
+      return <Workflow className="w-5 h-5" />;
+    case "prompts":
+      return <Sparkles className="w-5 h-5" />;
+    case "coding":
+      return <Code2 className="w-5 h-5" />;
+  }
+}
 
-  const toggleSave = (id: string) => {
-    setSavedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+export function BlogPageClient() {
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSubscribed(true);
+    setEmail("");
   };
 
-  const filteredArticles = useMemo(() => {
-    let list: BlogArticle[] = ARTICLES;
-    if (showSavedOnly) {
-      list = list.filter((a) => savedIds.includes(a.id));
-    } else if (selectedCategory !== "All Topics") {
-      list = list.filter((a) => a.category === selectedCategory);
-    }
-    return list;
-  }, [selectedCategory, showSavedOnly, savedIds]);
+  const planBuildScale = ALL_ARTICLES.filter((a) => a.stage).slice(0, 3);
+  const agentCards = ALL_ARTICLES.slice(2, 6);
+  const tutorialCards = ALL_ARTICLES.slice(0, 4);
+
+  const teamGroups = [
+    {
+      name: "Founders",
+      slug: "ai-tools",
+      thumb: "directory" as const,
+      articles: [ALL_ARTICLES[1], ALL_ARTICLES[2]],
+    },
+    {
+      name: "Developers",
+      slug: "ai-coding",
+      thumb: "devops" as const,
+      articles: [ALL_ARTICLES[4], ALL_ARTICLES[6]],
+    },
+    {
+      name: "Marketers",
+      slug: "workflows",
+      thumb: "scraping" as const,
+      articles: [ALL_ARTICLES[5], ALL_ARTICLES[0]],
+    },
+    {
+      name: "Builders",
+      slug: "ai-agents",
+      thumb: "eval-driven" as const,
+      articles: [ALL_ARTICLES[7], ALL_ARTICLES[9]],
+    },
+  ];
 
   return (
-    <main id="top" className="flex-1">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#FFF5EC] via-[#FFF9F4] to-white pt-10 pb-12 sm:pt-12 sm:pb-14 border-b border-orange-100/50">
-        {/* Subtle decorative background radial glow */}
-        <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full bg-orange-200/25 blur-3xl" />
-
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 text-center">
-          {/* Top Breadcrumb / Stats Pill */}
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/90 border border-orange-100 shadow-xs text-[11.5px] text-gray-600 mb-6">
-            <a
-              href="#top"
-              className="inline-flex items-center gap-1 font-semibold text-gray-800 hover:text-[#F97316]"
-            >
-              <ArrowLeft className="w-3 h-3" />
-              Blog Home
-            </a>
-            <span className="text-gray-300">|</span>
-            <span className="font-semibold text-orange-600">215 Articles</span>
-            <span className="text-gray-300">|</span>
-            <span>Updated Dec 5, 2026</span>
+    <main id="main" className="flex-1">
+      {/* FOLD 1: Hero Banner */}
+      <section className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+              The AI Edit
+            </p>
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold text-forest leading-[1.08] tracking-[-0.02em]">
+              Smart AI Tool Ideas for Every Workflow
+            </h1>
+            <p className="text-base text-muted leading-relaxed max-w-xl">
+              Discover practical AI tool guides, step-by-step tutorials, and
+              honest comparisons to make every part of your work faster, clearer,
+              and more effective.
+            </p>
+            <div className="pt-1">
+              <a
+                href="#categories"
+                className="inline-flex items-center gap-2 bg-forest hover:bg-forest-dark text-ivory px-6 py-3.5 text-sm font-semibold transition-colors"
+              >
+                Explore AI Ideas
+                <ArrowRight className="w-4 h-4" />
+              </a>
+            </div>
           </div>
 
-          {/* Main Heading */}
-          <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-gray-900 leading-[1.14]">
-            <span className="text-[#F97316]">AI Tools Blog:</span> Reviews,
-            <br />
-            Comparisons, Guides &amp; Insights
-          </h1>
-
-          {/* Subtitle */}
-          <p className="mt-4 max-w-2xl mx-auto text-sm sm:text-[15.5px] text-gray-600 leading-relaxed">
-            Read practical articles on how AI tools, new releases, comparisons,
-            workflows and real use cases. Find the content you need before trying
-            a tool or changing the way you work.
-          </p>
-
-          {/* Category Filter Pills */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-2 max-w-4xl mx-auto">
-            {CATEGORIES.map((cat) => {
-              const isActive = !showSavedOnly && selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => {
-                    setShowSavedOnly(false);
-                    setSelectedCategory(cat);
-                  }}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer ${
-                    isActive
-                      ? "bg-orange-500 text-white border-orange-500 shadow-xs"
-                      : "bg-white text-gray-700 border-gray-200 hover:border-orange-300 hover:text-orange-600"
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => setShowSavedOnly((prev) => !prev)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all cursor-pointer inline-flex items-center gap-1.5 ${
-                showSavedOnly
-                  ? "bg-orange-500 text-white border-orange-500 shadow-xs"
-                  : "bg-white text-gray-700 border-gray-200 hover:border-orange-300 hover:text-orange-600"
-              }`}
-            >
-              <Bookmark className="w-3 h-3" />
-              Saved Tools ({savedIds.length})
-            </button>
-          </div>
-
-          {/* CTA Buttons */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="#contribute"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-white border border-gray-200 text-gray-800 text-xs sm:text-[13px] font-semibold shadow-xs hover:border-gray-300 hover:bg-gray-50 transition-colors"
-            >
-              Submit a Tool
-              <ChevronDown className="w-3.5 h-3.5 text-gray-500" />
-            </a>
-            <a
-              href="#contribute"
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-xs sm:text-[13px] font-semibold shadow-sm transition-colors"
-            >
-              Submit an Article
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-          </div>
-
-          {/* Browse Articles Anchor */}
-          <div className="mt-5">
-            <a
-              href="#articles"
-              className="inline-flex items-center gap-1 text-xs font-medium text-gray-500 hover:text-[#F97316] transition-colors"
-            >
-              Browse articles
-              <ArrowDown className="w-3 h-3" />
-            </a>
+          <div className="lg:col-span-6">
+            <EditorialHeroIllustration />
           </div>
         </div>
       </section>
 
-      {/* Editor's Pick & Latest Reads */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
-          <h2 className="text-xl sm:text-2xl font-extrabold text-gray-900 tracking-tight">
-            Editor&apos;s pick &amp; latest reads
-          </h2>
-          <p className="text-xs sm:text-[13px] text-gray-500">
-            Curated deep dives, plus the newest posts in the feed.
+      {/* FOLD 2: Popular Categories */}
+      <section
+        id="categories"
+        className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 scroll-mt-6 py-14 sm:py-16"
+      >
+        <div className="text-center max-w-2xl mx-auto mb-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+            Find your next workflow
           </p>
+          <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-forest">
+            Popular Categories
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Featured Card (Left) */}
-          <div className="lg:col-span-7 relative rounded-2xl overflow-hidden shadow-md border border-indigo-950/20 group flex flex-col">
-            <FeaturedThumbnail />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+          {CATEGORIES.map((cat) => (
+            <Link
+              key={cat.slug}
+              href={`/category/${cat.slug}`}
+              className="group border border-rule bg-white p-5 flex flex-col items-center text-center hover:border-forest transition-colors"
+            >
+              <span className="w-11 h-11 rounded-full bg-sand text-forest flex items-center justify-center group-hover:bg-forest group-hover:text-ivory transition-colors">
+                <CategoryIcon icon={cat.icon} />
+              </span>
+              <span className="mt-3 font-display text-sm font-bold text-charcoal group-hover:text-forest leading-snug">
+                {cat.label}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-            {/* Bottom Overlay */}
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0D0821] via-[#0D0821]/92 to-transparent px-6 sm:px-8 pt-12 pb-6 text-white">
-              <h3 className="text-base sm:text-lg font-bold leading-snug">
-                7 Gemini Prompts to Restore Old Photos (with Before and After
-                Samples)
-              </h3>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[11px] text-gray-300">
-                  <div>
-                    <span className="text-gray-400 block text-[10px]">
-                      Written by:
-                    </span>
-                    <span className="font-semibold text-white">
-                      AI Tool Nest
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-gray-400 block text-[10px]">
-                      Published:
-                    </span>
-                    <span className="font-semibold text-white">Dec 5, 2026</span>
-                  </div>
-                  <div>
-                    <span className="text-gray-400 block text-[10px]">
-                      Read Time:
-                    </span>
-                    <span className="font-semibold text-white">7 min read</span>
-                  </div>
+      {/* FOLD 3: Featured Articles */}
+      <section className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 pb-14 sm:pb-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8 border-b border-rule pb-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+              Featured Articles
+            </p>
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-forest">
+              Featured AI Tool Ideas
+            </h2>
+          </div>
+          <Link
+            href="/category/all"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline underline-offset-4"
+          >
+            Browse All Guides
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {FEATURED_ARTICLES.slice(0, 3).map((article) => (
+            <article
+              key={article.id}
+              className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
+            >
+              <Link
+                href={`/blog/${article.slug}`}
+                className="h-48 w-full overflow-hidden border-b border-rule block"
+              >
+                <ArticleCardThumbnail type={article.thumbnailType} />
+              </Link>
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
+                    {article.category}
+                  </span>
+                  <Link href={`/blog/${article.slug}`}>
+                    <h3 className="mt-2 font-display text-lg font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
+                      {article.title}
+                    </h3>
+                  </Link>
+                  <p className="mt-2 text-sm text-muted leading-relaxed line-clamp-2">
+                    {article.excerpt}
+                  </p>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="px-3 py-1.5 rounded-full bg-white text-gray-900 text-xs font-semibold shadow-xs inline-flex items-center gap-1">
-                    <Sparkles className="w-3 h-3 text-amber-500" />
-                    7 min read
+                <div className="mt-5 pt-4 border-t border-rule flex items-center justify-between text-xs text-muted">
+                  <span>
+                    By {article.author} · {article.date}
                   </span>
                   <Link
-                    href={`/blog/${FEATURED_ARTICLE.slug}`}
-                    className="px-4 py-1.5 rounded-full bg-[#F97316] hover:bg-[#EA580C] text-white text-xs font-semibold shadow-sm inline-flex items-center gap-1 transition-colors"
+                    href={`/blog/${article.slug}`}
+                    className="font-semibold text-forest inline-flex items-center gap-1 hover:underline"
                   >
-                    Read Article
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    Read More <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* FOLD 4: Fresh from the blog (Latest Articles 3x2) */}
+      <section className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 scroll-mt-6 pb-14 sm:pb-16">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8 border-b border-rule pb-4">
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+              Fresh from the blog
+            </p>
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-forest">
+              Latest Articles
+            </h2>
+          </div>
+          <Link
+            href="/category/all"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline underline-offset-4"
+          >
+            View All Articles
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {LATEST_ARTICLES.map((article) => (
+            <article
+              key={article.id}
+              className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
+            >
+              <Link
+                href={`/blog/${article.slug}`}
+                className="h-44 w-full overflow-hidden border-b border-rule block"
+              >
+                <ArticleCardThumbnail type={article.thumbnailType} />
+              </Link>
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
+                    {article.category}
+                  </span>
+                  <Link href={`/blog/${article.slug}`}>
+                    <h3 className="mt-1.5 font-display text-lg font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
+                      {article.title}
+                    </h3>
+                  </Link>
+                  <p className="mt-2 text-sm text-muted leading-relaxed line-clamp-2">
+                    {article.excerpt}
+                  </p>
+                </div>
+                <p className="mt-4 pt-3 border-t border-rule text-xs text-muted">
+                  {article.date} · {article.readTime}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* FOLD 5: Plan · Build · Scale (Sand Band) */}
+      <section className="border-t border-rule bg-sand py-14 sm:py-16">
+        <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+                Plan · Build · Scale
+              </p>
+              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-forest">
+                AI Tool &amp; Workflow Implementation Ideas
+              </h2>
+              <p className="mt-2 text-sm text-muted leading-relaxed">
+                Discover practical AI workflows, budget-friendly tool stacks,
+                and step-by-step system architectures that help your team ship
+                faster.
+              </p>
             </div>
+            <Link
+              href="/category/workflows"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline underline-offset-4 shrink-0"
+            >
+              More Workflows
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
 
-          {/* More from the blog (Right) */}
-          <div className="lg:col-span-5 rounded-2xl border border-gray-200/90 bg-white p-5 sm:p-6 shadow-xs flex flex-col justify-between">
-            <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
-              <h3 className="text-sm font-bold text-gray-900">
-                More from the blog
-              </h3>
-              <span className="text-[11px] font-medium text-gray-400">
-                Most recent
-              </span>
-            </div>
-
-            <div className="space-y-3.5 flex-1 flex flex-col justify-between">
-              {RECENT_POSTS.map((post) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {planBuildScale.map((article) => (
+              <article
+                key={article.id}
+                className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
+              >
                 <Link
-                  key={post.id}
-                  href={`/blog/${post.slug}`}
-                  className="flex items-center gap-3.5 group rounded-xl p-1.5 -mx-1.5 hover:bg-orange-50/50 transition-colors"
+                  href={`/blog/${article.slug}`}
+                  className="h-44 w-full overflow-hidden border-b border-rule block"
                 >
-                  <RecentPostThumb variant={post.thumbVariant} />
-                  <div className="min-w-0 flex-1">
-                    <h4 className="text-[13px] font-bold text-gray-800 group-hover:text-[#F97316] leading-snug line-clamp-2 transition-colors">
-                      {post.title}
-                    </h4>
-                    <p className="mt-1 text-[11px] text-gray-400">
-                      {post.date} • {post.readTime}
+                  <ArticleCardThumbnail type={article.thumbnailType} />
+                </Link>
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
+                      {article.category} · {article.stage}
+                    </span>
+                    <Link href={`/blog/${article.slug}`}>
+                      <h3 className="mt-1.5 font-display text-lg font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
+                        {article.title}
+                      </h3>
+                    </Link>
+                    <p className="mt-2 text-sm text-muted leading-relaxed line-clamp-2">
+                      {article.excerpt}
                     </p>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-muted">
+                    <span>
+                      By {article.author} · {article.date}
+                    </span>
+                    <Link
+                      href={`/blog/${article.slug}`}
+                      className="font-semibold text-forest inline-flex items-center gap-1 hover:underline"
+                    >
+                      Read More <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FOLD 6: AI Agents & Automation */}
+      <section className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 scroll-mt-6 py-14 sm:py-16">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+              AI Agents &amp; Technology
+            </p>
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-forest">
+              AI Tool Ideas to Make Your Work Smarter
+            </h2>
+            <p className="mt-2 text-sm text-muted leading-relaxed">
+              Explore autonomous agents, evaluation harnesses, DevOps copilots,
+              and reliable automation patterns built for real-world teams.
+            </p>
+          </div>
+          <Link
+            href="/category/ai-agents"
+            className="inline-flex items-center gap-2 bg-forest hover:bg-forest-dark text-ivory px-5 py-2.5 text-sm font-semibold transition-colors shrink-0 w-fit"
+          >
+            Explore AI Agents
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {agentCards.map((article) => (
+            <article
+              key={article.id}
+              className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
+            >
+              <Link
+                href={`/blog/${article.slug}`}
+                className="h-36 w-full overflow-hidden border-b border-rule block"
+              >
+                <ArticleCardThumbnail type={article.thumbnailType} />
+              </Link>
+              <div className="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wider text-bronze">
+                    {article.category}
+                  </span>
+                  <Link href={`/blog/${article.slug}`}>
+                    <h3 className="mt-1 font-display text-base font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
+                      {article.title}
+                    </h3>
+                  </Link>
+                  <p className="mt-1.5 text-xs text-muted leading-relaxed line-clamp-2">
+                    {article.excerpt}
+                  </p>
+                </div>
+                <div className="mt-4 pt-3 border-t border-rule flex items-center justify-between text-[11px] text-muted">
+                  <span>{article.date}</span>
+                  <Link
+                    href={`/blog/${article.slug}`}
+                    className="font-semibold text-forest hover:underline"
+                  >
+                    Read
+                  </Link>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* FOLD 7: Tutorials & Prompt Guides (Sand Band) */}
+      <section className="border-y border-rule bg-sand py-14 sm:py-16">
+        <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+            <div className="max-w-2xl">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+                Tutorials &amp; Prompt Engineering
+              </p>
+              <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-forest">
+                Practical AI Tutorials for Every Builder
+              </h2>
+              <p className="mt-2 text-sm text-muted leading-relaxed">
+                Explore step-by-step tutorials, tested prompt libraries, and
+                hands-on benchmarks with clear takeaways.
+              </p>
+            </div>
+            <Link
+              href="/category/prompt-engineering"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline underline-offset-4 shrink-0"
+            >
+              More Tutorials
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {tutorialCards.map((article) => (
+              <article
+                key={article.id}
+                className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
+              >
+                <Link
+                  href={`/blog/${article.slug}`}
+                  className="h-36 w-full overflow-hidden border-b border-rule block"
+                >
+                  <ArticleCardThumbnail type={article.thumbnailType} />
+                </Link>
+                <div className="p-4 flex-1 flex flex-col justify-between">
+                  <div>
+                    <span className="text-[10.5px] font-semibold uppercase tracking-wider text-bronze">
+                      {article.category}
+                    </span>
+                    <Link href={`/blog/${article.slug}`}>
+                      <h3 className="mt-1 font-display text-base font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
+                        {article.title}
+                      </h3>
+                    </Link>
+                    <p className="mt-1.5 text-xs text-muted leading-relaxed line-clamp-2">
+                      {article.excerpt}
+                    </p>
+                  </div>
+                  <div className="mt-4 pt-3 border-t border-rule">
+                    <Link
+                      href={`/blog/${article.slug}`}
+                      className="text-xs font-semibold text-forest inline-flex items-center gap-1 hover:underline"
+                    >
+                      Read Guide <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FOLD 8: Use-Case & Team Inspiration */}
+      <section className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 py-14 sm:py-16">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+              Use Cases &amp; Teams
+            </p>
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-forest">
+              AI Guides To Inspire Each Team
+            </h2>
+            <p className="mt-2 text-sm text-muted leading-relaxed">
+              Discover curated toolkits, role-specific workflows, and tested
+              guides tailored to how your team actually works.
+            </p>
+          </div>
+          <Link
+            href="/category/all"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline underline-offset-4 shrink-0"
+          >
+            More Guides
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {teamGroups.map((group) => (
+            <div
+              key={group.name}
+              className="border border-rule bg-white flex flex-col"
+            >
+              <div className="h-36 overflow-hidden border-b border-rule">
+                <ArticleCardThumbnail type={group.thumb} />
+              </div>
+              <Link
+                href={`/category/${group.slug}`}
+                className="bg-forest text-ivory px-4 py-3 flex items-center justify-between hover:bg-forest-dark transition-colors"
+              >
+                <span className="font-display text-base font-bold">
+                  {group.name}
+                </span>
+                <ArrowUpRight className="w-4 h-4" />
+              </Link>
+              <div className="p-4 space-y-3 flex-1">
+                {group.articles.map((art) => (
+                  <Link
+                    key={art.id}
+                    href={`/blog/${art.slug}`}
+                    className="block text-xs font-medium text-charcoal hover:text-forest hover:underline leading-snug border-b border-rule/60 last:border-b-0 pb-2.5 last:pb-0"
+                  >
+                    {art.title}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* FOLD 9: Why Choose AI Tool Nest + Most Popular Guides */}
+      <section className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 pb-14 sm:pb-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          {/* Left: Why Choose AI Tool Nest */}
+          <div className="lg:col-span-6 bg-sand-deep border border-rule p-6 sm:p-9 space-y-5">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+              Why Choose AI Tool Nest?
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-forest leading-snug">
+              AI Adoption Made Clear and Attainable
+            </h2>
+            <p className="text-sm text-muted leading-relaxed">
+              Whether you&apos;re exploring your first AI assistant or scaling
+              production agent pipelines, we publish helpful, hands-on research
+              to make every decision straightforward.
+            </p>
+
+            <ul className="space-y-3 pt-2">
+              {[
+                "Clear information presented at an everyday level",
+                "Practical AI workflow advice for real-world teams",
+                "Comparisons that are independent and based on hands-on testing",
+                "Creative ideas for any budget and technical skill level",
+              ].map((item) => (
+                <li
+                  key={item}
+                  className="flex items-start gap-3 text-sm text-charcoal font-medium"
+                >
+                  <span className="mt-0.5 w-5 h-5 rounded-full bg-forest text-ivory flex items-center justify-center shrink-0">
+                    <Check className="w-3 h-3" />
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Right: Popular Articles 01-05 */}
+          <div className="lg:col-span-6 border-t border-rule pt-7 lg:border-t-0 lg:pt-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+              Popular Articles
+            </p>
+            <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-forest mb-6">
+              Most Popular AI Guides
+            </h2>
+
+            <div className="divide-y divide-rule border-y border-rule">
+              {POPULAR_ARTICLES.map((article, idx) => (
+                <Link
+                  key={article.id}
+                  href={`/blog/${article.slug}`}
+                  className="py-4 flex items-start gap-4 group hover:bg-sand/50 px-2 -mx-2 transition-colors"
+                >
+                  <span className="font-display text-2xl font-bold text-bronze/75 leading-none w-9 shrink-0">
+                    0{idx + 1}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+                      {article.category} · {article.views} reads
+                    </p>
+                    <h3 className="mt-1 font-display text-base font-bold text-charcoal group-hover:text-forest leading-snug">
+                      {article.title}
+                    </h3>
                   </div>
                 </Link>
               ))}
@@ -248,220 +600,46 @@ export function BlogPageClient() {
         </div>
       </section>
 
-      {/* More Practical AI Articles Grid */}
-      <section
-        id="articles"
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-14"
-      >
-        <div className="text-center mb-10">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-[#F97316]">
-            Explore All Articles
-          </p>
-          <h2 className="mt-1.5 text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">
-            More practical AI articles
-          </h2>
-          <p className="mt-2 text-xs sm:text-sm text-gray-500">
-            Explore all our guides, tutorials, and tool comparisons in one
-            place.
-          </p>
-        </div>
-
-        {filteredArticles.length === 0 ? (
-          <div className="text-center py-14 rounded-2xl border border-dashed border-gray-200 bg-gray-50/60">
-            <p className="text-sm font-medium text-gray-600">
-              No saved articles yet. Click the bookmark icon on any article to
-              save it.
+      {/* FOLD 10: Newsletter Banner */}
+      <section className="bg-forest py-12 text-ivory sm:py-14">
+        <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-2">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#d5b392]">
+              The AI Edit
             </p>
-            <button
-              type="button"
-              onClick={() => {
-                setShowSavedOnly(false);
-                setSelectedCategory("All Topics");
-              }}
-              className="mt-3 px-4 py-2 rounded-lg bg-[#F97316] text-white text-xs font-semibold cursor-pointer"
-            >
-              Show All Articles
-            </button>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-ivory">
+              Fresh Ideas, Delivered.
+            </h2>
+            <p className="text-sm text-ivory/80 max-w-xl leading-relaxed">
+              Get a weekly dose of AI tool reviews, tested prompt workflows,
+              and practical tutorials to make your work smarter.
+            </p>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredArticles.map((article) => {
-              const isSaved = savedIds.includes(article.id);
-              return (
-                <article
-                  key={article.id}
-                  className="rounded-2xl border border-gray-200/90 bg-white overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col group"
-                >
-                  {/* Thumbnail */}
-                  <Link
-                    href={`/blog/${article.slug}`}
-                    className="relative h-48 w-full overflow-hidden border-b border-gray-100 block"
-                  >
-                    <ArticleCardThumbnail type={article.thumbnailType} />
-                    <span className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-xs text-[10px] font-semibold text-gray-700 shadow-xs border border-gray-100">
-                      {article.readTime}
-                    </span>
-                  </Link>
 
-                  {/* Body */}
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <Link href={`/blog/${article.slug}`}>
-                        <h3 className="text-[15.5px] font-bold text-gray-900 leading-snug group-hover:text-[#F97316] transition-colors line-clamp-2">
-                          {article.title}
-                        </h3>
-                      </Link>
-                      <p className="mt-2 text-[12.5px] text-gray-500 leading-relaxed line-clamp-2">
-                        {article.excerpt}
-                      </p>
-                    </div>
-
-                    <div className="mt-5">
-                      <div className="flex items-center justify-between text-[11px] text-gray-500 pb-3 border-b border-gray-100">
-                        <div>
-                          <span className="block text-[10px] text-gray-400">
-                            Written by
-                          </span>
-                          <span className="font-semibold text-gray-700">
-                            {article.author}
-                          </span>
-                        </div>
-                        <span className="text-gray-400 font-medium">
-                          {article.date}
-                        </span>
-                      </div>
-
-                      <div className="pt-3 flex items-center justify-between">
-                        <div className="flex items-center gap-2.5 text-[11px] text-gray-400">
-                          <span className="inline-flex items-center gap-1">
-                            <Eye className="w-3.5 h-3.5" />
-                            {article.views} views
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => toggleSave(article.id)}
-                            aria-label="Save article"
-                            className={`p-1 rounded-md border transition-colors cursor-pointer ${
-                              isSaved
-                                ? "border-orange-300 bg-orange-50 text-orange-600"
-                                : "border-gray-200 text-gray-400 hover:text-orange-500 hover:border-orange-200"
-                            }`}
-                          >
-                            <Bookmark
-                              className="w-3 h-3"
-                              fill={isSaved ? "currentColor" : "none"}
-                            />
-                          </button>
-                        </div>
-
-                        <Link
-                          href={`/blog/${article.slug}`}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#F97316] hover:text-[#EA580C]"
-                        >
-                          Read more
-                          <ArrowRight className="w-3 h-3" />
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-
-        {/* More Articles + Pagination */}
-        <div className="mt-10 flex flex-col items-center">
-          <button
-            type="button"
-            onClick={() => setCurrentPage((p) => (p < 24 ? p + 1 : 1))}
-            className="inline-flex items-center gap-1.5 px-6 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-xs sm:text-[13px] font-semibold shadow-sm transition-colors cursor-pointer"
-          >
-            More articles
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
-          <p className="mt-2 text-[11px] text-gray-400">
-            Showing {filteredArticles.length} of 215 articles
-          </p>
-
-          {/* Pagination */}
-          <div className="mt-5 flex items-center gap-1.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-500 hover:bg-gray-50 inline-flex items-center gap-1 cursor-pointer"
+          <div className="lg:col-span-5">
+            <form
+              onSubmit={handleSubscribe}
+              className="flex flex-col sm:flex-row gap-2.5"
             >
-              <ArrowLeft className="w-3 h-3" />
-              Previous
-            </button>
-            {[1, 2].map((page) => (
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="flex-1 h-11 px-4 bg-white text-charcoal text-sm placeholder:text-muted focus:outline-none"
+              />
               <button
-                key={page}
-                type="button"
-                onClick={() => setCurrentPage(page)}
-                className={`w-8 h-8 rounded-lg font-semibold transition-colors cursor-pointer ${
-                  currentPage === page
-                    ? "bg-[#F97316] text-white shadow-xs"
-                    : "border border-gray-200 text-gray-700 hover:bg-gray-50"
-                }`}
+                type="submit"
+                className="h-11 px-6 bg-bronze hover:bg-[#734f32] text-ivory text-sm font-semibold transition-colors cursor-pointer shrink-0"
               >
-                {page}
+                Subscribe
               </button>
-            ))}
-            <span className="px-2 text-gray-400">...</span>
-            <button
-              type="button"
-              onClick={() => setCurrentPage(24)}
-              className={`w-8 h-8 rounded-lg font-semibold transition-colors cursor-pointer ${
-                currentPage === 24
-                  ? "bg-[#F97316] text-white shadow-xs"
-                  : "border border-gray-200 text-gray-700 hover:bg-gray-50"
-              }`}
-            >
-              24
-            </button>
-            <button
-              type="button"
-              onClick={() => setCurrentPage((p) => Math.min(24, p + 1))}
-              className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 inline-flex items-center gap-1 cursor-pointer"
-            >
-              Next
-              <ArrowRight className="w-3 h-3" />
-            </button>
-          </div>
-          <p className="mt-2 text-[11px] text-gray-400">
-            Page {currentPage} of 24
-          </p>
-        </div>
-      </section>
-
-      {/* Contribute CTA Banner */}
-      <section id="contribute" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-        <div className="rounded-2xl border border-orange-100 bg-gradient-to-r from-[#FFF9F4] via-[#FFFBF7] to-[#FFF6EE] px-6 sm:px-10 py-7 sm:py-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-          <div className="max-w-2xl">
-            <p className="text-[10.5px] font-bold uppercase tracking-widest text-[#F97316]">
-              Contribute to the Blog
+            </form>
+            <p className="mt-2 text-xs text-ivory/65">
+              {subscribed
+                ? "Preview submitted! No emails are stored or sent."
+                : "Preview only. No emails are stored or sent."}
             </p>
-            <h3 className="mt-1 text-lg sm:text-xl font-extrabold text-gray-900">
-              Have a useful AI topic you want to write about?
-            </h3>
-            <p className="mt-1.5 text-xs sm:text-[13px] text-gray-600 leading-relaxed">
-              Share your practical insights, tool reviews, or tutorials with our
-              growing community of AI builders, founders, and everyday users.
-            </p>
-          </div>
-
-          <div className="flex flex-col items-start md:items-center shrink-0">
-            <a
-              href="mailto:info@aitoolnest.com?subject=Article%20Submission"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white text-xs sm:text-[13px] font-semibold shadow-sm transition-colors"
-            >
-              <Mail className="w-4 h-4" />
-              Read the Guidelines
-            </a>
-            <span className="mt-1.5 text-[10.5px] text-gray-400">
-              Takes less than 2 minutes to submit
-            </span>
           </div>
         </div>
       </section>

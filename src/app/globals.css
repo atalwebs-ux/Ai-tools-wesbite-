@@ -1,15 +1,24 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #111827;
+  --background: #f7f5ef;
+  --foreground: #222522;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ivory: #f7f5ef;
+  --color-sand: #efede4;
+  --color-sand-deep: #eeeae0;
+  --color-rule: #dedbd0;
+  --color-forest: #34483b;
+  --color-forest-dark: #28382e;
+  --color-bronze: #865e3d;
+  --color-charcoal: #222522;
+  --color-muted: #5c605a;
+  --font-sans: var(--font-inter), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
 }
 
 html {
@@ -17,7 +26,7 @@ html {
 }
 
 body {
-  background: #ffffff;
-  color: #111827;
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: #f7f5ef;
+  color: #222522;
+  font-family: var(--font-sans);
 }
