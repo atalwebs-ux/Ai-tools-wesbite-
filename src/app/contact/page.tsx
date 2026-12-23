@@ -118,7 +118,7 @@ export default function ContactPage() {
                 </div>
                 <button
                   type="submit"
-                  className="bg-forest hover:bg-forest-dark text-ivory px-6 py-3 text-sm font-semibold transition-colors cursor-pointer"
+                  className="rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white px-6 py-3 text-sm font-semibold transition-colors cursor-pointer"
                 >
                   Send Message
                 </button>

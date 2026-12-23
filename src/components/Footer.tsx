@@ -4,7 +4,7 @@ import { BrandLogo } from "./Navbar";
 
 export function Footer() {
   return (
-    <footer className="w-full bg-forest text-ivory border-t border-ivory/15">
+    <footer className="w-full bg-[#0F172A] text-gray-200 border-t border-white/10">
       <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 py-10">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">

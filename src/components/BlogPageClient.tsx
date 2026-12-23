@@ -88,16 +88,17 @@ export function BlogPageClient() {
   return (
     <main id="main" className="flex-1">
       {/* FOLD 1: Hero Banner */}
-      <section className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+      <section className="bg-gradient-to-b from-[#FFF5EC] via-[#FFF9F4] to-white pt-6 sm:pt-10 pb-10 border-b border-orange-100/60">
+        <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
           <div className="lg:col-span-6 space-y-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F97316]">
               The AI Edit
             </p>
-            <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold text-forest leading-[1.08] tracking-[-0.02em]">
-              Smart AI Tool Ideas for Every Workflow
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold text-gray-900 leading-[1.08] tracking-[-0.02em]">
+              <span className="text-[#F97316]">Smart AI Tool</span> Ideas for
+              Every Workflow
             </h1>
-            <p className="text-base text-muted leading-relaxed max-w-xl">
+            <p className="text-base text-gray-600 leading-relaxed max-w-xl">
               Discover practical AI tool guides, step-by-step tutorials, and
               honest comparisons to make every part of your work faster, clearer,
               and more effective.
@@ -105,7 +106,7 @@ export function BlogPageClient() {
             <div className="pt-1">
               <a
                 href="#categories"
-                className="inline-flex items-center gap-2 bg-forest hover:bg-forest-dark text-ivory px-6 py-3.5 text-sm font-semibold transition-colors"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white px-6 py-3.5 text-sm font-semibold shadow-sm transition-colors"
               >
                 Explore AI Ideas
                 <ArrowRight className="w-4 h-4" />
@@ -138,12 +139,12 @@ export function BlogPageClient() {
             <Link
               key={cat.slug}
               href={`/category/${cat.slug}`}
-              className="group border border-rule bg-white p-5 flex flex-col items-center text-center hover:border-forest transition-colors"
+              className="group rounded-xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center hover:border-orange-400 hover:shadow-sm transition-all"
             >
-              <span className="w-11 h-11 rounded-full bg-sand text-forest flex items-center justify-center group-hover:bg-forest group-hover:text-ivory transition-colors">
+              <span className="w-11 h-11 rounded-full bg-orange-50 text-[#F97316] flex items-center justify-center group-hover:bg-[#F97316] group-hover:text-white transition-colors">
                 <CategoryIcon icon={cat.icon} />
               </span>
-              <span className="mt-3 font-display text-sm font-bold text-charcoal group-hover:text-forest leading-snug">
+              <span className="mt-3 font-display text-sm font-bold text-gray-900 group-hover:text-[#F97316] leading-snug">
                 {cat.label}
               </span>
             </Link>
@@ -357,7 +358,7 @@ export function BlogPageClient() {
           </div>
           <Link
             href="/category/ai-agents"
-            className="inline-flex items-center gap-2 bg-forest hover:bg-forest-dark text-ivory px-5 py-2.5 text-sm font-semibold transition-colors shrink-0 w-fit"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white px-5 py-2.5 text-sm font-semibold shadow-sm transition-colors shrink-0 w-fit"
           >
             Explore AI Agents
             <ArrowRight className="w-4 h-4" />
@@ -506,7 +507,7 @@ export function BlogPageClient() {
               </div>
               <Link
                 href={`/category/${group.slug}`}
-                className="bg-forest text-ivory px-4 py-3 flex items-center justify-between hover:bg-forest-dark transition-colors"
+                className="bg-[#0F172A] text-white px-4 py-3 flex items-center justify-between hover:bg-[#F97316] transition-colors"
               >
                 <span className="font-display text-base font-bold">
                   {group.name}
@@ -557,7 +558,7 @@ export function BlogPageClient() {
                   key={item}
                   className="flex items-start gap-3 text-sm text-charcoal font-medium"
                 >
-                  <span className="mt-0.5 w-5 h-5 rounded-full bg-forest text-ivory flex items-center justify-center shrink-0">
+                  <span className="mt-0.5 w-5 h-5 rounded-full bg-[#F97316] text-white flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
                   </span>
                   <span>{item}</span>
@@ -601,16 +602,16 @@ export function BlogPageClient() {
       </section>
 
       {/* FOLD 10: Newsletter Banner */}
-      <section className="bg-forest py-12 text-ivory sm:py-14">
+      <section className="bg-[#0F172A] py-12 text-white sm:py-14">
         <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-2">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#d5b392]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#F97316]">
               The AI Edit
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-ivory">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
               Fresh Ideas, Delivered.
             </h2>
-            <p className="text-sm text-ivory/80 max-w-xl leading-relaxed">
+            <p className="text-sm text-gray-300 max-w-xl leading-relaxed">
               Get a weekly dose of AI tool reviews, tested prompt workflows,
               and practical tutorials to make your work smarter.
             </p>
@@ -626,16 +627,16 @@ export function BlogPageClient() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="flex-1 h-11 px-4 bg-white text-charcoal text-sm placeholder:text-muted focus:outline-none"
+                className="flex-1 h-11 rounded-lg px-4 bg-white text-gray-900 text-sm placeholder:text-gray-400 focus:outline-none"
               />
               <button
                 type="submit"
-                className="h-11 px-6 bg-bronze hover:bg-[#734f32] text-ivory text-sm font-semibold transition-colors cursor-pointer shrink-0"
+                className="h-11 rounded-lg px-6 bg-[#F97316] hover:bg-[#EA580C] text-white text-sm font-semibold transition-colors cursor-pointer shrink-0"
               >
                 Subscribe
               </button>
             </form>
-            <p className="mt-2 text-xs text-ivory/65">
+            <p className="mt-2 text-xs text-gray-400">
               {subscribed
                 ? "Preview submitted! No emails are stored or sent."
                 : "Preview only. No emails are stored or sent."}

@@ -65,7 +65,7 @@ export default function AboutPage() {
                   key={point}
                   className="flex items-start gap-3 text-sm text-charcoal"
                 >
-                  <span className="mt-0.5 w-5 h-5 rounded-full bg-forest text-ivory flex items-center justify-center shrink-0">
+                  <span className="mt-0.5 w-5 h-5 rounded-full bg-[#F97316] text-white flex items-center justify-center shrink-0">
                     <Check className="w-3 h-3" />
                   </span>
                   <span>{point}</span>
@@ -75,7 +75,7 @@ export default function AboutPage() {
             <div className="pt-2">
               <Link
                 href="/contact"
-                className="inline-block bg-forest hover:bg-forest-dark text-ivory px-5 py-2.5 text-sm font-semibold transition-colors"
+                className="inline-block rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white px-5 py-2.5 text-sm font-semibold transition-colors"
               >
                 Get in Touch →
               </Link>

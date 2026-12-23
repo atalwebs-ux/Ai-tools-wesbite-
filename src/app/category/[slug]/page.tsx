@@ -83,8 +83,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 href="/category/all"
                 className={`px-3.5 py-1.5 text-xs font-semibold border transition-colors ${
                   isAll
-                    ? "bg-forest border-forest text-ivory"
-                    : "bg-white border-rule text-charcoal hover:border-forest"
+                    ? "bg-[#F97316] border-[#F97316] text-white"
+                    : "bg-white border-rule text-charcoal hover:border-[#F97316]"
                 }`}
               >
                 All Articles
@@ -95,8 +95,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   href={`/category/${c.slug}`}
                   className={`px-3.5 py-1.5 text-xs font-semibold border transition-colors ${
                     slug === c.slug
-                      ? "bg-forest border-forest text-ivory"
-                      : "bg-white border-rule text-charcoal hover:border-forest"
+                      ? "bg-[#F97316] border-[#F97316] text-white"
+                      : "bg-white border-rule text-charcoal hover:border-[#F97316]"
                   }`}
                 >
                   {c.label}

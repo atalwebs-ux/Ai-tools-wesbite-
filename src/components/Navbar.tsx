@@ -15,18 +15,18 @@ export function BrandLogo({ dark = false }: { dark?: boolean }) {
       }`}
     >
       <span
-        className={`grid size-9 place-items-center overflow-hidden sm:size-10 border ${
+        className={`grid size-9 place-items-center overflow-hidden sm:size-10 rounded-xl ${
           dark
-            ? "border-ivory/25 bg-ivory/10 text-ivory"
-            : "border-rule bg-white text-forest"
+            ? "bg-gradient-to-tr from-[#F97316] via-[#EC4899] to-[#6366F1] text-white"
+            : "bg-gradient-to-tr from-[#F97316] via-[#EC4899] to-[#6366F1] text-white"
         }`}
       >
         <Layers className="w-5 h-5" />
       </span>
-      <span className="font-display text-[19px] font-bold leading-none tracking-[-0.04em] sm:text-[23px]">
+      <span className="font-display text-[19px] font-bold leading-none tracking-[-0.03em] sm:text-[23px]">
         AI Tool{" "}
-        <span className={dark ? "text-[#d5b392]" : "text-bronze"}>Nest</span>
-        <span className="text-[15px]">.</span>
+        <span className="text-[#F97316]">Nest</span>
+        <span className="text-[15px] text-[#F97316]">.</span>
       </span>
     </Link>
   );
@@ -62,7 +62,7 @@ export function Navbar() {
           >
             <Link
               href="/"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-forest hover:underline hover:underline-offset-4"
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F97316] hover:underline hover:underline-offset-4"
             >
               Home
             </Link>

@@ -3,76 +3,76 @@ import { BlogArticle } from "@/data/blogData";
 
 export function EditorialHeroIllustration() {
   return (
-    <div className="relative w-full h-[320px] sm:h-[400px] lg:h-[440px] bg-gradient-to-br from-[#EFECE2] via-[#E5DFD2] to-[#D6CEBE] overflow-hidden border border-rule">
-      {/* Subtle architectural grid lines */}
+    <div className="relative w-full h-[320px] sm:h-[400px] lg:h-[440px] rounded-2xl bg-gradient-to-br from-[#FFF1E6] via-[#FFE8D6] to-[#F5F3FF] overflow-hidden border border-orange-200/70">
+      {/* Subtle grid lines */}
       <div
         className="absolute inset-0 opacity-30"
         style={{
           backgroundImage:
-            "linear-gradient(to right, #c7c1b4 1px, transparent 1px), linear-gradient(to bottom, #c7c1b4 1px, transparent 1px)",
+            "linear-gradient(to right, #fed7aa 1px, transparent 1px), linear-gradient(to bottom, #fed7aa 1px, transparent 1px)",
           backgroundSize: "40px 40px",
         }}
       />
 
-      {/* Warm sunlit window glow */}
-      <div className="absolute -top-12 -right-12 w-72 h-72 rounded-full bg-amber-100/70 blur-3xl" />
-      <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-[#34483b]/10 blur-2xl" />
+      {/* Ambient glows */}
+      <div className="absolute -top-12 -right-12 w-72 h-72 rounded-full bg-orange-300/35 blur-3xl" />
+      <div className="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-indigo-300/25 blur-2xl" />
 
       {/* Center Editorial Workspace Card */}
       <div className="relative z-10 h-full flex items-center justify-center p-6 sm:p-10">
-        <div className="w-full max-w-[420px] bg-white/95 border border-rule shadow-xl p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-rule pb-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-bronze">
+        <div className="w-full max-w-[420px] rounded-xl bg-white/95 border border-orange-100 shadow-xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-gray-100 pb-3">
+            <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#F97316]">
               AI Tool Nest · Workspace
             </span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-forest">
-              <span className="w-2 h-2 rounded-full bg-emerald-600" />
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-gray-800">
+              <span className="w-2 h-2 rounded-full bg-emerald-500" />
               2026 Edition
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2.5">
-            <div className="border border-rule bg-ivory p-3">
-              <p className="text-[10px] uppercase tracking-wider text-muted">
+            <div className="rounded-lg border border-orange-100 bg-[#FFF8F2] p-3">
+              <p className="text-[10px] uppercase tracking-wider text-gray-500">
                 Tools
               </p>
-              <p className="mt-1 font-display text-xl font-bold text-forest">
+              <p className="mt-1 font-display text-xl font-bold text-gray-900">
                 120+
               </p>
             </div>
-            <div className="border border-rule bg-ivory p-3">
-              <p className="text-[10px] uppercase tracking-wider text-muted">
+            <div className="rounded-lg border border-orange-100 bg-[#FFF8F2] p-3">
+              <p className="text-[10px] uppercase tracking-wider text-gray-500">
                 Guides
               </p>
-              <p className="mt-1 font-display text-xl font-bold text-forest">
+              <p className="mt-1 font-display text-xl font-bold text-gray-900">
                 45+
               </p>
             </div>
-            <div className="border border-rule bg-ivory p-3">
-              <p className="text-[10px] uppercase tracking-wider text-muted">
+            <div className="rounded-lg border border-orange-100 bg-[#FFF8F2] p-3">
+              <p className="text-[10px] uppercase tracking-wider text-gray-500">
                 Prompts
               </p>
-              <p className="mt-1 font-display text-xl font-bold text-bronze">
+              <p className="mt-1 font-display text-xl font-bold text-[#F97316]">
                 200+
               </p>
             </div>
           </div>
 
           <div className="space-y-2 pt-1">
-            <div className="flex items-center justify-between text-xs text-charcoal font-medium">
+            <div className="flex items-center justify-between text-xs text-gray-800 font-medium">
               <span>Multi-Agent Workflow Benchmark</span>
-              <span className="text-forest font-semibold">98%</span>
+              <span className="text-[#F97316] font-bold">98%</span>
             </div>
-            <div className="w-full h-2 bg-sand overflow-hidden">
-              <div className="h-full w-[92%] bg-forest" />
+            <div className="w-full h-2 rounded-full bg-orange-100 overflow-hidden">
+              <div className="h-full w-[92%] rounded-full bg-[#F97316]" />
             </div>
           </div>
         </div>
       </div>
 
-      {/* Bottom-left Dark Forest Badge matching reference */}
-      <div className="absolute bottom-4 left-4 z-20 inline-flex items-center gap-2 bg-forest text-ivory px-3.5 py-2 text-xs font-medium shadow-md">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-300" />
+      {/* Bottom-left Badge */}
+      <div className="absolute bottom-4 left-4 z-20 inline-flex items-center gap-2 rounded-full bg-[#0F172A] text-white px-3.5 py-2 text-xs font-medium shadow-md">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#F97316]" />
         The AI Workflow Edit
       </div>
     </div>

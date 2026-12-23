@@ -99,8 +99,8 @@ export function BlogDetailClient({
                   onClick={() => setSaved((s) => !s)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 border text-xs font-semibold transition-colors cursor-pointer ${
                     saved
-                      ? "bg-forest border-forest text-ivory"
-                      : "bg-white border-rule text-charcoal hover:border-forest"
+                      ? "bg-[#F97316] border-[#F97316] text-white"
+                      : "bg-white border-rule text-charcoal hover:border-[#F97316]"
                   }`}
                 >
                   <Bookmark
@@ -188,7 +188,7 @@ export function BlogDetailClient({
                           key={b}
                           className="flex items-start gap-3 border border-rule bg-white px-4 py-3 text-sm text-charcoal leading-relaxed"
                         >
-                          <span className="mt-0.5 w-5 h-5 rounded-full bg-forest text-ivory flex items-center justify-center text-[10px] font-bold shrink-0">
+                          <span className="mt-0.5 w-5 h-5 rounded-full bg-[#F97316] text-white flex items-center justify-center text-[10px] font-bold shrink-0">
                             ✓
                           </span>
                           <span>{b}</span>
