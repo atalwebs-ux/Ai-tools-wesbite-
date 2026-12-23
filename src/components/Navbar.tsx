@@ -115,12 +115,6 @@ export function Navbar() {
             </div>
 
             <Link
-              href="/gallery"
-              className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
-            >
-              Gallery
-            </Link>
-            <Link
               href="/about"
               className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
             >
@@ -203,13 +197,6 @@ export function Navbar() {
                 </Link>
               ))}
             </div>
-            <Link
-              href="/gallery"
-              onClick={() => setMobileOpen(false)}
-              className="block py-2.5 font-medium text-charcoal hover:text-forest"
-            >
-              Gallery
-            </Link>
             <Link
               href="/about"
               onClick={() => setMobileOpen(false)}

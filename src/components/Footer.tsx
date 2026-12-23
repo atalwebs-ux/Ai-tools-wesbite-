@@ -28,12 +28,6 @@ export function Footer() {
               Categories
             </Link>
             <Link
-              href="/gallery"
-              className="hover:text-white hover:underline underline-offset-4"
-            >
-              Gallery
-            </Link>
-            <Link
               href="/about"
               className="hover:text-white hover:underline underline-offset-4"
             >
