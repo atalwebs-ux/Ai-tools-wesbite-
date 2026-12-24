@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
@@ -33,7 +34,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function BlogPostPage({ params }: BlogPostPageProps) {
+async function BlogPostContent({ params }: BlogPostPageProps) {
   const { slug } = await params;
   const article = getArticleBySlug(slug);
 
@@ -46,9 +47,26 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   ).slice(0, 3);
 
   return (
+    <BlogDetailClient article={article} relatedArticles={relatedArticles} />
+  );
+}
+
+export default function BlogPostPage({ params }: BlogPostPageProps) {
+  return (
     <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
       <Navbar />
-      <BlogDetailClient article={article} relatedArticles={relatedArticles} />
+      <Suspense
+        fallback={
+          <main className="flex-1 mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 py-12">
+            <div className="animate-pulse space-y-6">
+              <div className="h-8 w-2/3 bg-sand rounded" />
+              <div className="aspect-[1200/630] w-full max-w-3xl bg-sand rounded" />
+            </div>
+          </main>
+        }
+      >
+        <BlogPostContent params={params} />
+      </Suspense>
       <Footer />
     </div>
   );
