@@ -4,35 +4,41 @@ import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
+type RobotMood = "idle" | "read" | "think" | "wave" | "sleep" | "wow" | "yay";
+
 export function CuteRobotWatcher() {
   const containerRef = useRef<HTMLDivElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const [reactionText, setReactionText] = useState<string | null>(null);
+  const [bubbleText, setBubbleText] = useState<string | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+
   const dragOffset = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
   const pointerStart = useRef<{ x: number; y: number; moved: boolean }>({
     x: 0,
     y: 0,
     moved: false,
   });
-  const fallState = useRef<{ active: boolean; t: number }>({
+  const pushState = useRef<{ active: boolean; t: number }>({
     active: false,
     t: 0,
   });
   const hoveredRef = useRef(false);
+  const moodRef = useRef<RobotMood>("idle");
+  const lastMouseTime = useRef<number>(0);
 
   useEffect(() => {
     hoveredRef.current = hovered;
   }, [hovered]);
 
   useEffect(() => {
+    lastMouseTime.current = Date.now();
     const container = containerRef.current;
     if (!container) return;
 
-    const width = 148;
-    const height = 160;
+    const width = 152;
+    const height = 166;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -53,17 +59,15 @@ export function CuteRobotWatcher() {
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
-    camera.position.set(0, 0.1, 6.2);
+    camera.position.set(0, 0.12, 6.35);
 
-    // Warm studio lighting
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.45);
-    scene.add(ambientLight);
-
+    // Studio lighting
+    scene.add(new THREE.AmbientLight(0xffffff, 1.45));
     const keyLight = new THREE.DirectionalLight(0xfffaf0, 2.2);
     keyLight.position.set(3.5, 5, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.1);
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
     rimLight.position.set(-4, 2, -2);
     scene.add(rimLight);
 
@@ -71,11 +75,10 @@ export function CuteRobotWatcher() {
     fillLight.position.set(0, -1, 3);
     scene.add(fillLight);
 
-    // Root group for floating + backward fall
     const robotRoot = new THREE.Group();
     scene.add(robotRoot);
 
-    // Materials matching the reference chibi robot
+    // Materials
     const whiteShellMat = new THREE.MeshPhysicalMaterial({
       color: 0xf7f6f2,
       roughness: 0.22,
@@ -83,30 +86,24 @@ export function CuteRobotWatcher() {
       clearcoat: 0.85,
       clearcoatRoughness: 0.15,
     });
-
     const darkJointMat = new THREE.MeshStandardMaterial({
       color: 0x334155,
       roughness: 0.45,
       metalness: 0.55,
     });
-
     const wheelMat = new THREE.MeshStandardMaterial({
       color: 0x1e293b,
       roughness: 0.5,
       metalness: 0.35,
     });
-
     const scarfMat = new THREE.MeshStandardMaterial({
       color: 0x2563eb,
       roughness: 0.72,
-      metalness: 0.02,
     });
-
     const scarfDarkMat = new THREE.MeshStandardMaterial({
       color: 0x1d4ed8,
       roughness: 0.75,
     });
-
     const visorMat = new THREE.MeshPhysicalMaterial({
       color: 0x090d16,
       roughness: 0.06,
@@ -114,37 +111,41 @@ export function CuteRobotWatcher() {
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
     });
-
     const cyanGlowMat = new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       emissive: 0x38bdf8,
-      emissiveIntensity: 1.8,
+      emissiveIntensity: 1.85,
       roughness: 0.1,
     });
-
     const blueOrbMat = new THREE.MeshStandardMaterial({
       color: 0x3b82f6,
       emissive: 0x2563eb,
       emissiveIntensity: 1.3,
       roughness: 0.15,
     });
-
     const backpackMat = new THREE.MeshStandardMaterial({
       color: 0xc29b6f,
       roughness: 0.78,
     });
+    const bookCoverMat = new THREE.MeshStandardMaterial({
+      color: 0x3b82f6,
+      roughness: 0.45,
+    });
+    const bookPagesMat = new THREE.MeshStandardMaterial({
+      color: 0xfefce8,
+      roughness: 0.8,
+    });
 
-    // === CHUBBY BODY ===
+    // === BODY ===
     const bodyGroup = new THREE.Group();
     bodyGroup.position.set(0, -0.78, 0);
     robotRoot.add(bodyGroup);
 
     const torsoGeo = new THREE.SphereGeometry(0.62, 28, 28);
     torsoGeo.scale(1.0, 0.92, 0.9);
-    const torso = new THREE.Mesh(torsoGeo, whiteShellMat);
-    bodyGroup.add(torso);
+    bodyGroup.add(new THREE.Mesh(torsoGeo, whiteShellMat));
 
-    // Cute Kraft Backpack on the back
+    // Kraft Backpack
     const pack = new THREE.Mesh(
       new RoundedBoxGeometry(0.64, 0.56, 0.3, 4, 0.08),
       backpackMat
@@ -152,7 +153,7 @@ export function CuteRobotWatcher() {
     pack.position.set(0, 0.06, -0.52);
     bodyGroup.add(pack);
 
-    // === COZY BLUE SCARF around neck ===
+    // Blue Scarf + Tails
     const scarfRing = new THREE.Mesh(
       new THREE.TorusGeometry(0.49, 0.14, 18, 36),
       scarfMat
@@ -161,14 +162,12 @@ export function CuteRobotWatcher() {
     scarfRing.position.set(0, 0.44, 0.02);
     bodyGroup.add(scarfRing);
 
-    // Two cute scarf tails in front
     const tail1 = new THREE.Mesh(
       new RoundedBoxGeometry(0.2, 0.42, 0.1, 4, 0.05),
       scarfMat
     );
     tail1.position.set(0.16, 0.24, 0.54);
-    tail1.rotation.z = -0.18;
-    tail1.rotation.x = -0.12;
+    tail1.rotation.set(-0.12, 0, -0.18);
     bodyGroup.add(tail1);
 
     const tail2 = new THREE.Mesh(
@@ -176,41 +175,35 @@ export function CuteRobotWatcher() {
       scarfDarkMat
     );
     tail2.position.set(0.02, 0.25, 0.52);
-    tail2.rotation.z = 0.14;
-    tail2.rotation.x = -0.12;
+    tail2.rotation.set(-0.12, 0, 0.14);
     bodyGroup.add(tail2);
 
-    // === TWO CUTE WHEELS AT BOTTOM ===
+    // Wheels
     const makeWheel = (x: number) => {
       const wGroup = new THREE.Group();
       wGroup.position.set(x, -0.48, 0.04);
-
       const tire = new THREE.Mesh(
         new THREE.CylinderGeometry(0.22, 0.22, 0.18, 24),
         wheelMat
       );
       tire.rotation.z = Math.PI / 2;
       wGroup.add(tire);
-
       const hub = new THREE.Mesh(
         new THREE.CylinderGeometry(0.1, 0.1, 0.19, 16),
         darkJointMat
       );
       hub.rotation.z = Math.PI / 2;
       wGroup.add(hub);
-
       return wGroup;
     };
-
     const leftWheel = makeWheel(-0.48);
     const rightWheel = makeWheel(0.48);
     bodyGroup.add(leftWheel, rightWheel);
 
-    // === CUTE CHUBBY ARMS ===
+    // Arms
     const makeArm = (side: -1 | 1) => {
       const armPivot = new THREE.Group();
       armPivot.position.set(side * 0.58, 0.22, 0.06);
-
       const upper = new THREE.Mesh(
         new THREE.CapsuleGeometry(0.11, 0.26, 8, 16),
         whiteShellMat
@@ -218,20 +211,39 @@ export function CuteRobotWatcher() {
       upper.position.set(side * 0.08, -0.16, 0);
       upper.rotation.z = side * 0.28;
       armPivot.add(upper);
-
       const hand = new THREE.Mesh(
         new THREE.SphereGeometry(0.115, 16, 16),
         darkJointMat
       );
       hand.position.set(side * 0.16, -0.34, 0.04);
       armPivot.add(hand);
-
       return armPivot;
     };
-
     const leftArm = makeArm(-1);
     const rightArm = makeArm(1);
     bodyGroup.add(leftArm, rightArm);
+
+    // === 3D BLUE BOOK (for "read" mood) ===
+    const bookGroup = new THREE.Group();
+    bookGroup.position.set(0, -0.02, 0.78);
+    bookGroup.rotation.x = -0.55;
+    bookGroup.scale.set(0, 0, 0);
+    const bookCover = new THREE.Mesh(
+      new RoundedBoxGeometry(0.68, 0.52, 0.12, 3, 0.03),
+      bookCoverMat
+    );
+    const bookPages = new THREE.Mesh(
+      new RoundedBoxGeometry(0.62, 0.46, 0.14, 2, 0.02),
+      bookPagesMat
+    );
+    bookPages.position.z = 0.01;
+    const bookMark = new THREE.Mesh(
+      new RoundedBoxGeometry(0.08, 0.18, 0.04, 2, 0.01),
+      new THREE.MeshStandardMaterial({ color: 0xf97316 })
+    );
+    bookMark.position.set(0.18, 0.22, 0.07);
+    bookGroup.add(bookCover, bookPages, bookMark);
+    bodyGroup.add(bookGroup);
 
     // === BIG ROUND 3D HEAD ("Mundi") ===
     const headPivot = new THREE.Group();
@@ -242,36 +254,35 @@ export function CuteRobotWatcher() {
     headGroup.position.set(0, 0.62, 0);
     headPivot.add(headGroup);
 
-    // Smooth round helmet head
-    const headGeo = new RoundedBoxGeometry(1.56, 1.28, 1.32, 8, 0.52);
-    const headMesh = new THREE.Mesh(headGeo, whiteShellMat);
+    const headMesh = new THREE.Mesh(
+      new RoundedBoxGeometry(1.56, 1.28, 1.32, 8, 0.52),
+      whiteShellMat
+    );
     headGroup.add(headMesh);
 
-    // Dark glossy visor face screen
-    const visorGeo = new RoundedBoxGeometry(1.16, 0.84, 0.24, 6, 0.28);
-    const visorMesh = new THREE.Mesh(visorGeo, visorMat);
+    const visorMesh = new THREE.Mesh(
+      new RoundedBoxGeometry(1.16, 0.84, 0.24, 6, 0.28),
+      visorMat
+    );
     visorMesh.position.set(0, -0.02, 0.58);
     headGroup.add(visorMesh);
 
-    // Circular Ear Cups with glowing cyan rings
+    // Ears
     const makeEar = (side: -1 | 1) => {
       const earGroup = new THREE.Group();
       earGroup.position.set(side * 0.78, 0, 0);
-
       const cup = new THREE.Mesh(
         new THREE.CylinderGeometry(0.24, 0.24, 0.14, 24),
         whiteShellMat
       );
       cup.rotation.z = Math.PI / 2;
       earGroup.add(cup);
-
       const inner = new THREE.Mesh(
         new THREE.CylinderGeometry(0.15, 0.15, 0.15, 20),
         darkJointMat
       );
       inner.rotation.z = Math.PI / 2;
       earGroup.add(inner);
-
       const ring = new THREE.Mesh(
         new THREE.TorusGeometry(0.15, 0.025, 10, 24),
         cyanGlowMat
@@ -279,13 +290,11 @@ export function CuteRobotWatcher() {
       ring.rotation.y = Math.PI / 2;
       ring.position.set(side * 0.075, 0, 0);
       earGroup.add(ring);
-
       return earGroup;
     };
-
     headGroup.add(makeEar(-1), makeEar(1));
 
-    // Top Antenna + Blue Glowing Orb
+    // Antenna
     const stem = new THREE.Mesh(
       new THREE.CylinderGeometry(0.032, 0.04, 0.34, 14),
       darkJointMat
@@ -300,31 +309,26 @@ export function CuteRobotWatcher() {
     bulb.position.set(0, 0.94, 0);
     headGroup.add(bulb);
 
-    // Cute Happy / Expressive Glowing Cyan Eyes inside Visor
+    // Eyes & Smile
     const eyesGroup = new THREE.Group();
     eyesGroup.position.set(0, 0.04, 0.71);
     headGroup.add(eyesGroup);
 
-    const makeHappyEye = (x: number) => {
+    const makeEye = (x: number) => {
       const eyeHolder = new THREE.Group();
       eyeHolder.position.set(x, 0, 0);
-
-      // Cute glowing pill/arc eye
       const eyeMesh = new THREE.Mesh(
         new THREE.SphereGeometry(0.13, 24, 24),
         cyanGlowMat
       );
       eyeMesh.scale.set(1.05, 1.15, 0.45);
       eyeHolder.add(eyeMesh);
-
       return eyeHolder;
     };
-
-    const leftEye = makeHappyEye(-0.24);
-    const rightEye = makeHappyEye(0.24);
+    const leftEye = makeEye(-0.24);
+    const rightEye = makeEye(0.24);
     eyesGroup.add(leftEye, rightEye);
 
-    // Cute Smile
     const smile = new THREE.Mesh(
       new THREE.TorusGeometry(0.1, 0.022, 12, 24, Math.PI),
       cyanGlowMat
@@ -333,17 +337,22 @@ export function CuteRobotWatcher() {
     smile.position.set(0, -0.14, 0.71);
     headGroup.add(smile);
 
-    // Cursor tracking state
+    // Mouse tracking
     let targetYaw = 0;
     let targetPitch = 0;
     let targetEyeX = 0;
     let targetEyeY = 0;
 
     const handleMouseMove = (e: MouseEvent) => {
+      lastMouseTime.current = Date.now();
+      if (moodRef.current === "sleep" && !pushState.current.active) {
+        moodRef.current = "idle";
+        setBubbleText(null);
+      }
+
       const rect = container.getBoundingClientRect();
       const cx = rect.left + rect.width / 2;
       const cy = rect.top + rect.height / 2;
-
       const dx = e.clientX - cx;
       const dy = e.clientY - cy;
 
@@ -355,8 +364,28 @@ export function CuteRobotWatcher() {
       targetEyeX = nx * 0.055;
       targetEyeY = -ny * 0.04;
     };
-
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
+
+    // Autonomous cute mood cycle ("read", "think", "yay", "sleep", "idle")
+    const moodOrder: RobotMood[] = ["idle", "read", "think", "yay", "sleep"];
+    let moodIdx = 0;
+    const moodInterval = setInterval(() => {
+      if (pushState.current.active || hoveredRef.current) return;
+      const idleFor = Date.now() - lastMouseTime.current;
+      if (idleFor > 9000) {
+        moodRef.current = "sleep";
+        setBubbleText("Zzz... 💤");
+        return;
+      }
+      moodIdx = (moodIdx + 1) % moodOrder.length;
+      const next = moodOrder[moodIdx];
+      moodRef.current = next;
+      if (next === "read") setBubbleText("Reading AI guides! 📖");
+      else if (next === "think") setBubbleText("Hmm... thinking 🤔");
+      else if (next === "yay") setBubbleText("Yay! AI is fun! ✨");
+      else if (next === "sleep") setBubbleText("Zzz... 💤");
+      else setBubbleText(null);
+    }, 5200);
 
     let blinkTimer = 0;
     let isBlinking = false;
@@ -368,110 +397,157 @@ export function CuteRobotWatcher() {
       const dt = clock.getDelta();
       const elapsed = clock.getElapsedTime();
 
-      if (fallState.current.active) {
-        fallState.current.t += dt;
-        const ft = fallState.current.t;
+      if (pushState.current.active) {
+        // UNIQUE "PUSHED BACKWARD" FALL & CUTE GET-UP
+        pushState.current.t += dt;
+        const ft = pushState.current.t;
 
-        if (ft < 0.45) {
-          // Stage 1: Startled hop & fall backward (-X rotation)
-          const p = ft / 0.45;
+        if (ft < 0.38) {
+          // Sudden push knockback!
+          const p = ft / 0.38;
           const easeOut = 1 - Math.pow(1 - p, 3);
-          robotRoot.position.y = Math.sin(p * Math.PI) * 0.22 - easeOut * 0.38;
-          robotRoot.position.z = -easeOut * 0.3;
-          robotRoot.rotation.x = -easeOut * 1.28;
-          robotRoot.rotation.z = easeOut * 0.08;
-          headPivot.rotation.x = -easeOut * 0.22;
-          leftArm.rotation.z = -0.8;
-          rightArm.rotation.z = 0.8;
-          leftEye.scale.y = 0.25;
-          rightEye.scale.y = 0.25;
-        } else if (ft < 1.25) {
-          // Stage 2: Cute wiggle on its back
-          const wt = ft - 0.45;
-          robotRoot.position.y = -0.38 + Math.abs(Math.sin(wt * 12)) * 0.04;
-          robotRoot.position.z = -0.3;
-          robotRoot.rotation.x = -1.28 + Math.sin(wt * 14) * 0.1;
-          robotRoot.rotation.z = Math.sin(wt * 10) * 0.12;
-          headPivot.rotation.y = Math.sin(wt * 10) * 0.24;
-          leftArm.rotation.z = -0.9 + Math.sin(wt * 18) * 0.3;
-          rightArm.rotation.z = 0.9 - Math.sin(wt * 18) * 0.3;
-          leftEye.scale.y = 0.22;
-          rightEye.scale.y = 0.22;
-        } else if (ft < 2.2) {
-          // Stage 3: Cute push-up & "Yay!" arms raise
-          const up = (ft - 1.25) / 0.95;
+          robotRoot.position.y = Math.sin(p * Math.PI) * 0.28 - easeOut * 0.45;
+          robotRoot.position.z = -easeOut * 0.65;
+          robotRoot.rotation.x = -easeOut * 1.38; // Knocked backward onto its back!
+          robotRoot.rotation.z = Math.sin(p * Math.PI) * 0.16;
+          headPivot.rotation.x = -easeOut * 0.32;
+          leftArm.rotation.z = -easeOut * 1.6;
+          rightArm.rotation.z = easeOut * 1.6;
+          leftWheel.rotation.x = -p * 4;
+          rightWheel.rotation.x = -p * 4;
+          leftEye.scale.set(1.2, 1.2, 1); // Wide surprised eyes
+          rightEye.scale.set(1.2, 1.2, 1);
+          bookGroup.scale.set(0, 0, 0);
+        } else if (ft < 1.35) {
+          // Sitting/lying dazed on its back & wiggling wheels
+          const wt = ft - 0.38;
+          robotRoot.position.y = -0.45 + Math.abs(Math.sin(wt * 12)) * 0.04;
+          robotRoot.position.z = -0.65;
+          robotRoot.rotation.x = -1.38 + Math.sin(wt * 13) * 0.12;
+          robotRoot.rotation.z = Math.sin(wt * 9) * 0.14;
+          headPivot.rotation.y = Math.sin(wt * 11) * 0.3;
+          leftArm.rotation.z = -1.2 + Math.sin(wt * 18) * 0.35;
+          rightArm.rotation.z = 1.2 - Math.sin(wt * 18) * 0.35;
+          leftEye.scale.set(1.05, 0.22, 1);
+          rightEye.scale.set(1.05, 0.22, 1);
+        } else if (ft < 2.3) {
+          // Cute push-up & celebratory bounce
+          const up = (ft - 1.35) / 0.95;
           const easeBack = 1 - Math.pow(1 - up, 3);
-          robotRoot.position.y = -0.38 * (1 - easeBack);
-          robotRoot.position.z = -0.3 * (1 - easeBack);
-          robotRoot.rotation.x = -1.28 * (1 - easeBack);
+          robotRoot.position.y = -0.45 * (1 - easeBack);
+          robotRoot.position.z = -0.65 * (1 - easeBack);
+          robotRoot.rotation.x = -1.38 * (1 - easeBack);
           robotRoot.rotation.z = 0;
           headPivot.rotation.y =
             up > 0.35 ? Math.sin((up - 0.35) * 26) * 0.28 * (1 - up) : 0;
-          headPivot.rotation.x = -0.22 * (1 - easeBack);
-          // Celebrate with raised arms!
+          headPivot.rotation.x = -0.32 * (1 - easeBack);
           const cheer = Math.sin(up * Math.PI);
           leftArm.rotation.z = -cheer * 2.1;
           rightArm.rotation.z = cheer * 2.1;
-          leftEye.scale.y = 0.4 + easeBack * 0.6;
-          rightEye.scale.y = 0.4 + easeBack * 0.6;
+          leftEye.scale.set(1, 0.4 + easeBack * 0.6, 1);
+          rightEye.scale.set(1, 0.4 + easeBack * 0.6, 1);
         } else {
-          // Stage 4: Back to normal!
-          fallState.current.active = false;
-          fallState.current.t = 0;
-          robotRoot.position.z = 0;
+          pushState.current.active = false;
+          pushState.current.t = 0;
+          robotRoot.position.set(0, 0, 0);
           robotRoot.rotation.set(0, 0, 0);
           leftArm.rotation.z = 0;
           rightArm.rotation.z = 0;
-          leftEye.scale.y = 1;
-          rightEye.scale.y = 1;
-          setReactionText(null);
+          leftEye.scale.set(1, 1, 1);
+          rightEye.scale.set(1, 1, 1);
+          setBubbleText(null);
         }
       } else {
-        // Gentle floating bob
-        robotRoot.position.y = Math.sin(elapsed * 2.2) * 0.06;
-        robotRoot.rotation.z += (0 - robotRoot.rotation.z) * 0.15;
-        robotRoot.rotation.x += (0 - robotRoot.rotation.x) * 0.15;
+        const mood = hoveredRef.current ? "wave" : moodRef.current;
 
-        // Smoothly rotate 3D head ("mundi") toward cursor
-        headPivot.rotation.y += (targetYaw - headPivot.rotation.y) * 0.14;
-        headPivot.rotation.x += (targetPitch - headPivot.rotation.x) * 0.14;
-        headPivot.rotation.z += (targetYaw * 0.14 - headPivot.rotation.z) * 0.1;
-
-        // Cute waving arm on hover!
-        if (hoveredRef.current) {
-          rightArm.rotation.z +=
-            (2.2 + Math.sin(elapsed * 10) * 0.35 - rightArm.rotation.z) * 0.2;
+        if (mood === "sleep") {
+          // Sit down & snooze pose like reference "sleep"
+          robotRoot.position.y += (-0.32 + Math.sin(elapsed * 1.6) * 0.025 - robotRoot.position.y) * 0.08;
+          robotRoot.rotation.x += (0.14 - robotRoot.rotation.x) * 0.08;
+          robotRoot.rotation.z += (0 - robotRoot.rotation.z) * 0.08;
+          headPivot.rotation.x += (0.28 - headPivot.rotation.x) * 0.08;
+          headPivot.rotation.y += (0 - headPivot.rotation.y) * 0.08;
+          headPivot.rotation.z += (0.08 - headPivot.rotation.z) * 0.08;
+          leftEye.scale.y += (0.16 - leftEye.scale.y) * 0.2;
+          rightEye.scale.y += (0.16 - rightEye.scale.y) * 0.2;
+          leftArm.rotation.z += (0.18 - leftArm.rotation.z) * 0.1;
+          rightArm.rotation.z += (-0.18 - rightArm.rotation.z) * 0.1;
+          bookGroup.scale.lerp(new THREE.Vector3(0, 0, 0), 0.15);
         } else {
-          rightArm.rotation.z += (0 - rightArm.rotation.z) * 0.15;
-        }
-        leftArm.rotation.z += (0 - leftArm.rotation.z) * 0.15;
+          // Awake hover bob
+          robotRoot.position.y += (Math.sin(elapsed * 2.2) * 0.06 - robotRoot.position.y) * 0.12;
+          robotRoot.rotation.z += (0 - robotRoot.rotation.z) * 0.15;
+          robotRoot.rotation.x += (0 - robotRoot.rotation.x) * 0.15;
 
-        // Subtle eye shift inside visor
-        eyesGroup.position.x += (targetEyeX - eyesGroup.position.x) * 0.2;
-        eyesGroup.position.y += (0.04 + targetEyeY - eyesGroup.position.y) * 0.2;
+          if (mood === "read") {
+            // Holding & reading the 3D blue book!
+            headPivot.rotation.x += (0.26 - headPivot.rotation.x) * 0.12;
+            headPivot.rotation.y += (Math.sin(elapsed * 1.8) * 0.16 - headPivot.rotation.y) * 0.1;
+            headPivot.rotation.z += (0 - headPivot.rotation.z) * 0.1;
+            leftArm.rotation.z += (-0.75 - leftArm.rotation.z) * 0.15;
+            rightArm.rotation.z += (0.75 - rightArm.rotation.z) * 0.15;
+            bookGroup.scale.lerp(new THREE.Vector3(1, 1, 1), 0.15);
+          } else if (mood === "think") {
+            headPivot.rotation.y += (-0.25 - headPivot.rotation.y) * 0.1;
+            headPivot.rotation.x += (-0.12 - headPivot.rotation.x) * 0.1;
+            headPivot.rotation.z += (0.14 - headPivot.rotation.z) * 0.1;
+            rightArm.rotation.z += (1.35 - rightArm.rotation.z) * 0.15;
+            leftArm.rotation.z += (0 - leftArm.rotation.z) * 0.15;
+            leftEye.scale.y += (0.65 - leftEye.scale.y) * 0.2;
+            rightEye.scale.y += (1 - rightEye.scale.y) * 0.2;
+            bookGroup.scale.lerp(new THREE.Vector3(0, 0, 0), 0.15);
+          } else if (mood === "yay") {
+            robotRoot.position.y = Math.abs(Math.sin(elapsed * 6)) * 0.14;
+            headPivot.rotation.y += (0 - headPivot.rotation.y) * 0.15;
+            headPivot.rotation.x += (-0.1 - headPivot.rotation.x) * 0.15;
+            leftArm.rotation.z += (-2.1 - leftArm.rotation.z) * 0.2;
+            rightArm.rotation.z += (2.1 - rightArm.rotation.z) * 0.2;
+            bookGroup.scale.lerp(new THREE.Vector3(0, 0, 0), 0.15);
+          } else {
+            // Normal cursor-tracking + wave on hover
+            headPivot.rotation.y += (targetYaw - headPivot.rotation.y) * 0.14;
+            headPivot.rotation.x += (targetPitch - headPivot.rotation.x) * 0.14;
+            headPivot.rotation.z += (targetYaw * 0.14 - headPivot.rotation.z) * 0.1;
 
-        // Periodic blink
-        blinkTimer += dt;
-        if (blinkTimer > 3.6 && !isBlinking) {
-          isBlinking = true;
-          blinkTimer = 0;
-        }
-        if (isBlinking) {
-          const b = Math.sin((blinkTimer / 0.16) * Math.PI);
-          const sy = Math.max(0.1, 1 - b);
-          leftEye.scale.y = sy;
-          rightEye.scale.y = sy;
-          if (blinkTimer >= 0.16) {
-            isBlinking = false;
-            leftEye.scale.y = 1;
-            rightEye.scale.y = 1;
+            if (mood === "wave") {
+              rightArm.rotation.z +=
+                (2.2 + Math.sin(elapsed * 10) * 0.35 - rightArm.rotation.z) * 0.2;
+            } else {
+              rightArm.rotation.z += (0 - rightArm.rotation.z) * 0.15;
+            }
+            leftArm.rotation.z += (0 - leftArm.rotation.z) * 0.15;
+            bookGroup.scale.lerp(new THREE.Vector3(0, 0, 0), 0.15);
+          }
+
+          // Eye tracking & blinking
+          eyesGroup.position.x += (targetEyeX - eyesGroup.position.x) * 0.2;
+          eyesGroup.position.y += (0.04 + targetEyeY - eyesGroup.position.y) * 0.2;
+
+          if (mood !== "think") {
+            blinkTimer += dt;
+            if (blinkTimer > 3.6 && !isBlinking) {
+              isBlinking = true;
+              blinkTimer = 0;
+            }
+            if (isBlinking) {
+              const b = Math.sin((blinkTimer / 0.16) * Math.PI);
+              const sy = Math.max(0.1, 1 - b);
+              leftEye.scale.y = sy;
+              rightEye.scale.y = sy;
+              if (blinkTimer >= 0.16) {
+                isBlinking = false;
+                leftEye.scale.y = 1;
+                rightEye.scale.y = 1;
+              }
+            } else {
+              leftEye.scale.y += (1 - leftEye.scale.y) * 0.2;
+              rightEye.scale.y += (1 - rightEye.scale.y) * 0.2;
+            }
           }
         }
       }
 
-      // Soft antenna pulse
       blueOrbMat.emissiveIntensity = 1.1 + Math.sin(elapsed * 3.5) * 0.45;
-
       renderer.render(scene, camera);
     };
 
@@ -479,6 +555,7 @@ export function CuteRobotWatcher() {
 
     return () => {
       cancelAnimationFrame(animId);
+      clearInterval(moodInterval);
       window.removeEventListener("mousemove", handleMouseMove);
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
@@ -487,16 +564,16 @@ export function CuteRobotWatcher() {
     };
   }, []);
 
-  const triggerCuteFall = () => {
-    if (fallState.current.active) return;
-    fallState.current = { active: true, t: 0 };
-    setReactionText("Whoa! Oops! 😵");
+  const triggerPushedFall = () => {
+    if (pushState.current.active) return;
+    pushState.current = { active: true, t: 0 };
+    setBubbleText("Hey! Who pushed me?! 😲");
     setTimeout(() => {
-      if (fallState.current.active) setReactionText("Ow... wait! 🥺");
-    }, 450);
+      if (pushState.current.active) setBubbleText("Oof... dizzy! 😵‍💫");
+    }, 400);
     setTimeout(() => {
-      if (fallState.current.active) setReactionText("Yay! I'm okay! ✨");
-    }, 1250);
+      if (pushState.current.active) setBubbleText("Hmph! I'm back! 💪✨");
+    }, 1350);
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -520,8 +597,8 @@ export function CuteRobotWatcher() {
     );
     if (movedDist > 6) {
       pointerStart.current.moved = true;
-      const maxX = Math.max(0, window.innerWidth - 148);
-      const maxY = Math.max(0, window.innerHeight - 160);
+      const maxX = Math.max(0, window.innerWidth - 152);
+      const maxY = Math.max(0, window.innerHeight - 166);
       const nextX = Math.max(
         0,
         Math.min(maxX, e.clientX - dragOffset.current.dx)
@@ -541,7 +618,7 @@ export function CuteRobotWatcher() {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
     if (!pointerStart.current.moved) {
-      triggerCuteFall();
+      triggerPushedFall();
     }
   };
 
@@ -564,21 +641,21 @@ export function CuteRobotWatcher() {
         dragging ? "cursor-grabbing" : "cursor-grab"
       }`}
     >
-      {/* Cute Speech Bubble on Hover or Click Reaction */}
+      {/* Speech Bubble */}
       <div
         className={`mb-0.5 px-3 py-1 rounded-full bg-[#0F172A] text-white text-[11px] font-semibold shadow-lg border border-blue-400/40 transition-all duration-200 pointer-events-none ${
-          reactionText || (hovered && !dragging)
+          bubbleText || (hovered && !dragging)
             ? "opacity-100 translate-y-0"
             : "opacity-0 translate-y-1"
         }`}
       >
-        {reactionText ?? "Hi! Click or drag me! 🤖"}
+        {bubbleText ?? "Hi! Click or drag me! 🤖"}
       </div>
 
-      {/* Real 3D WebGL Canvas Container */}
+      {/* Real 3D WebGL Canvas */}
       <div
         ref={containerRef}
-        className="w-[148px] h-[160px] drop-shadow-[0_12px_16px_rgba(15,23,42,0.2)]"
+        className="w-[152px] h-[166px] drop-shadow-[0_12px_16px_rgba(15,23,42,0.2)]"
       />
     </div>
   );
