@@ -37,8 +37,8 @@ export function CuteRobotWatcher() {
     const container = containerRef.current;
     if (!container) return;
 
-    const width = 152;
-    const height = 166;
+    const width = 110;
+    const height = 120;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -597,8 +597,8 @@ export function CuteRobotWatcher() {
     );
     if (movedDist > 6) {
       pointerStart.current.moved = true;
-      const maxX = Math.max(0, window.innerWidth - 152);
-      const maxY = Math.max(0, window.innerHeight - 166);
+      const maxX = Math.max(0, window.innerWidth - 110);
+      const maxY = Math.max(0, window.innerHeight - 120);
       const nextX = Math.max(
         0,
         Math.min(maxX, e.clientX - dragOffset.current.dx)
@@ -655,7 +655,7 @@ export function CuteRobotWatcher() {
       {/* Real 3D WebGL Canvas */}
       <div
         ref={containerRef}
-        className="w-[152px] h-[166px] drop-shadow-[0_12px_16px_rgba(15,23,42,0.2)]"
+        className="w-[110px] h-[120px] drop-shadow-[0_10px_14px_rgba(15,23,42,0.2)]"
       />
     </div>
   );
