@@ -303,7 +303,7 @@ export function CuteRobotWatcher() {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       aria-label="Cute 3D AI Robot Assistant"
-      className="fixed top-[80px] right-2 sm:right-5 z-30 select-none flex flex-col items-end"
+      className="hidden md:flex fixed top-[80px] right-5 z-30 select-none flex-col items-end"
     >
       {/* Cute Speech Bubble on Hover */}
       <div
