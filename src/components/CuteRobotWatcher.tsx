@@ -9,8 +9,18 @@ export function CuteRobotWatcher() {
   const wrapperRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [reactionText, setReactionText] = useState<string | null>(null);
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const dragOffset = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
+  const pointerStart = useRef<{ x: number; y: number; moved: boolean }>({
+    x: 0,
+    y: 0,
+    moved: false,
+  });
+  const fallState = useRef<{ active: boolean; t: number }>({
+    active: false,
+    t: 0,
+  });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -254,33 +264,84 @@ export function CuteRobotWatcher() {
       const dt = clock.getDelta();
       const elapsed = clock.getElapsedTime();
 
-      // Gentle 3D floating bob
-      robotRoot.position.y = Math.sin(elapsed * 2.2) * 0.06;
+      // Gentle 3D floating bob or Cute Fall & Get-Up sequence
+      if (fallState.current.active) {
+        fallState.current.t += dt;
+        const ft = fallState.current.t;
 
-      // Smoothly rotate 3D head ("mundi") toward cursor
-      headPivot.rotation.y += (targetYaw - headPivot.rotation.y) * 0.14;
-      headPivot.rotation.x += (targetPitch - headPivot.rotation.x) * 0.14;
-      headPivot.rotation.z += (targetYaw * 0.15 - headPivot.rotation.z) * 0.1;
-
-      // Subtle eye shift inside visor
-      eyesGroup.position.x += (targetEyeX - eyesGroup.position.x) * 0.2;
-      eyesGroup.position.y += (0.08 + targetEyeY - eyesGroup.position.y) * 0.2;
-
-      // Periodic blink
-      blinkTimer += dt;
-      if (blinkTimer > 3.6 && !isBlinking) {
-        isBlinking = true;
-        blinkTimer = 0;
-      }
-      if (isBlinking) {
-        const b = Math.sin((blinkTimer / 0.16) * Math.PI);
-        const sy = Math.max(0.1, 1 - b);
-        leftEye.scale.y = sy;
-        rightEye.scale.y = sy;
-        if (blinkTimer >= 0.16) {
-          isBlinking = false;
+        if (ft < 0.45) {
+          // Stage 1: Startled hop & topple sideways
+          const p = ft / 0.45;
+          const easeOut = 1 - Math.pow(1 - p, 3);
+          robotRoot.position.y = Math.sin(p * Math.PI) * 0.22 - easeOut * 0.38;
+          robotRoot.rotation.z = easeOut * 1.22;
+          robotRoot.rotation.x = easeOut * 0.32;
+          headPivot.rotation.z = easeOut * 0.25;
+          leftEye.scale.y = 0.25;
+          rightEye.scale.y = 0.25;
+          cheekMat.opacity = 1;
+        } else if (ft < 1.25) {
+          // Stage 2: Cute wiggle while lying down
+          const wt = ft - 0.45;
+          robotRoot.position.y = -0.38 + Math.abs(Math.sin(wt * 12)) * 0.04;
+          robotRoot.rotation.z = 1.22 + Math.sin(wt * 16) * 0.12;
+          robotRoot.rotation.x = 0.32;
+          headPivot.rotation.y = Math.sin(wt * 10) * 0.22;
+          leftEye.scale.y = 0.22;
+          rightEye.scale.y = 0.22;
+          cheekMat.opacity = 1;
+        } else if (ft < 2.15) {
+          // Stage 3: Cute push-up & puppy head-shake
+          const up = (ft - 1.25) / 0.9;
+          const easeBack = 1 - Math.pow(1 - up, 3);
+          robotRoot.position.y = -0.38 * (1 - easeBack);
+          robotRoot.rotation.z = 1.22 * (1 - easeBack);
+          robotRoot.rotation.x = 0.32 * (1 - easeBack);
+          headPivot.rotation.y =
+            up > 0.4 ? Math.sin((up - 0.4) * 28) * 0.32 * (1 - up) : 0;
+          headPivot.rotation.z = 0;
+          leftEye.scale.y = 0.4 + easeBack * 0.6;
+          rightEye.scale.y = 0.4 + easeBack * 0.6;
+          cheekMat.opacity = 0.75;
+        } else {
+          // Stage 4: Back to normal!
+          fallState.current.active = false;
+          fallState.current.t = 0;
+          robotRoot.rotation.set(0, 0, 0);
           leftEye.scale.y = 1;
           rightEye.scale.y = 1;
+          setReactionText(null);
+        }
+      } else {
+        robotRoot.position.y = Math.sin(elapsed * 2.2) * 0.06;
+        robotRoot.rotation.z += (0 - robotRoot.rotation.z) * 0.15;
+        robotRoot.rotation.x += (0 - robotRoot.rotation.x) * 0.15;
+
+        // Smoothly rotate 3D head ("mundi") toward cursor
+        headPivot.rotation.y += (targetYaw - headPivot.rotation.y) * 0.14;
+        headPivot.rotation.x += (targetPitch - headPivot.rotation.x) * 0.14;
+        headPivot.rotation.z += (targetYaw * 0.15 - headPivot.rotation.z) * 0.1;
+
+        // Subtle eye shift inside visor
+        eyesGroup.position.x += (targetEyeX - eyesGroup.position.x) * 0.2;
+        eyesGroup.position.y += (0.08 + targetEyeY - eyesGroup.position.y) * 0.2;
+
+        // Periodic blink
+        blinkTimer += dt;
+        if (blinkTimer > 3.6 && !isBlinking) {
+          isBlinking = true;
+          blinkTimer = 0;
+        }
+        if (isBlinking) {
+          const b = Math.sin((blinkTimer / 0.16) * Math.PI);
+          const sy = Math.max(0.1, 1 - b);
+          leftEye.scale.y = sy;
+          rightEye.scale.y = sy;
+          if (blinkTimer >= 0.16) {
+            isBlinking = false;
+            leftEye.scale.y = 1;
+            rightEye.scale.y = 1;
+          }
         }
       }
 
@@ -302,6 +363,18 @@ export function CuteRobotWatcher() {
     };
   }, []);
 
+  const triggerCuteFall = () => {
+    if (fallState.current.active) return;
+    fallState.current = { active: true, t: 0 };
+    setReactionText("Whoa! Oops! 😵");
+    setTimeout(() => {
+      if (fallState.current.active) setReactionText("Ow... wait! 🥺");
+    }, 450);
+    setTimeout(() => {
+      if (fallState.current.active) setReactionText("I'm okay! Hehe ✨");
+    }, 1250);
+  };
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const wrapper = wrapperRef.current;
     if (!wrapper) return;
@@ -310,18 +383,31 @@ export function CuteRobotWatcher() {
       dx: e.clientX - rect.left,
       dy: e.clientY - rect.top,
     };
-    setPos({ x: rect.left, y: rect.top });
+    pointerStart.current = { x: e.clientX, y: e.clientY, moved: false };
     setDragging(true);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragging) return;
-    const maxX = Math.max(0, window.innerWidth - 124);
-    const maxY = Math.max(0, window.innerHeight - 132);
-    const nextX = Math.max(0, Math.min(maxX, e.clientX - dragOffset.current.dx));
-    const nextY = Math.max(0, Math.min(maxY, e.clientY - dragOffset.current.dy));
-    setPos({ x: nextX, y: nextY });
+    const movedDist = Math.hypot(
+      e.clientX - pointerStart.current.x,
+      e.clientY - pointerStart.current.y
+    );
+    if (movedDist > 6) {
+      pointerStart.current.moved = true;
+      const maxX = Math.max(0, window.innerWidth - 124);
+      const maxY = Math.max(0, window.innerHeight - 132);
+      const nextX = Math.max(
+        0,
+        Math.min(maxX, e.clientX - dragOffset.current.dx)
+      );
+      const nextY = Math.max(
+        0,
+        Math.min(maxY, e.clientY - dragOffset.current.dy)
+      );
+      setPos({ x: nextX, y: nextY });
+    }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -329,6 +415,9 @@ export function CuteRobotWatcher() {
     setDragging(false);
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+    if (!pointerStart.current.moved) {
+      triggerCuteFall();
     }
   };
 
@@ -351,15 +440,15 @@ export function CuteRobotWatcher() {
         dragging ? "cursor-grabbing" : "cursor-grab"
       }`}
     >
-      {/* Cute Speech Bubble on Hover */}
+      {/* Cute Speech Bubble on Hover or Click Reaction */}
       <div
         className={`mb-0.5 px-3 py-1 rounded-full bg-[#0F172A] text-white text-[11px] font-semibold shadow-lg border border-orange-400/40 transition-all duration-200 pointer-events-none ${
-          hovered && !dragging
+          reactionText || (hovered && !dragging)
             ? "opacity-100 translate-y-0"
             : "opacity-0 translate-y-1"
         }`}
       >
-        Drag me anywhere! 🤖
+        {reactionText ?? "Click or drag me! 🤖"}
       </div>
 
       {/* Real 3D WebGL Canvas Container */}
