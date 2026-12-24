@@ -115,7 +115,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               >
                 <Link
                   href={`/blog/${article.slug}`}
-                  className="h-44 w-full overflow-hidden border-b border-rule block"
+                  className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
                 >
                   <ArticleCardThumbnail type={article.thumbnailType} />
                 </Link>

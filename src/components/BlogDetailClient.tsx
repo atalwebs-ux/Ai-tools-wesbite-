@@ -137,7 +137,7 @@ export function BlogDetailClient({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Article Body */}
           <article className="lg:col-span-8 space-y-8">
-            <div className="border border-rule bg-white overflow-hidden h-64 sm:h-80">
+            <div className="border border-rule bg-white overflow-hidden aspect-[1200/630] w-full">
               <ArticleCardThumbnail type={article.thumbnailType} />
             </div>
 

@@ -81,7 +81,7 @@ export function EditorialHeroIllustration() {
 
 export function FeaturedThumbnail() {
   return (
-    <div className="relative w-full h-full min-h-[200px] bg-gradient-to-br from-[#1A103C] via-[#2B1754] to-[#120B2B] overflow-hidden select-none flex items-center justify-between px-5 py-6 gap-4">
+    <div className="relative w-full h-full bg-gradient-to-br from-[#1A103C] via-[#2B1754] to-[#120B2B] overflow-hidden select-none flex items-center justify-between px-5 py-4 gap-4">
       <div className="flex flex-col items-start max-w-[55%]">
         <div className="flex items-center gap-1.5 mb-2">
           <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white text-[11px] font-bold text-indigo-700">

@@ -180,7 +180,7 @@ export function BlogPageClient() {
             >
               <Link
                 href={`/blog/${article.slug}`}
-                className="h-48 w-full overflow-hidden border-b border-rule block"
+                className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
               >
                 <ArticleCardThumbnail type={article.thumbnailType} />
               </Link>
@@ -244,7 +244,7 @@ export function BlogPageClient() {
             >
               <Link
                 href={`/blog/${article.slug}`}
-                className="h-44 w-full overflow-hidden border-b border-rule block"
+                className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
               >
                 <ArticleCardThumbnail type={article.thumbnailType} />
               </Link>
@@ -373,7 +373,7 @@ export function BlogPageClient() {
             >
               <Link
                 href={`/blog/${article.slug}`}
-                className="h-36 w-full overflow-hidden border-b border-rule block"
+                className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
               >
                 <ArticleCardThumbnail type={article.thumbnailType} />
               </Link>
@@ -502,7 +502,7 @@ export function BlogPageClient() {
               key={group.name}
               className="border border-rule bg-white flex flex-col"
             >
-              <div className="h-36 overflow-hidden border-b border-rule">
+              <div className="aspect-[1200/630] w-full overflow-hidden border-b border-rule">
                 <ArticleCardThumbnail type={group.thumb} />
               </div>
               <Link
