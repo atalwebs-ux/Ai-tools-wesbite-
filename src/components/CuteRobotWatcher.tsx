@@ -270,36 +270,39 @@ export function CuteRobotWatcher() {
         const ft = fallState.current.t;
 
         if (ft < 0.45) {
-          // Stage 1: Startled hop & topple sideways
+          // Stage 1: Startled hop & fall backward (-X rotation)
           const p = ft / 0.45;
           const easeOut = 1 - Math.pow(1 - p, 3);
-          robotRoot.position.y = Math.sin(p * Math.PI) * 0.22 - easeOut * 0.38;
-          robotRoot.rotation.z = easeOut * 1.22;
-          robotRoot.rotation.x = easeOut * 0.32;
-          headPivot.rotation.z = easeOut * 0.25;
+          robotRoot.position.y = Math.sin(p * Math.PI) * 0.2 - easeOut * 0.36;
+          robotRoot.position.z = -easeOut * 0.25;
+          robotRoot.rotation.x = -easeOut * 1.25;
+          robotRoot.rotation.z = easeOut * 0.1;
+          headPivot.rotation.x = -easeOut * 0.25;
           leftEye.scale.y = 0.25;
           rightEye.scale.y = 0.25;
           cheekMat.opacity = 1;
         } else if (ft < 1.25) {
-          // Stage 2: Cute wiggle while lying down
+          // Stage 2: Cute wiggle while lying on its back
           const wt = ft - 0.45;
-          robotRoot.position.y = -0.38 + Math.abs(Math.sin(wt * 12)) * 0.04;
-          robotRoot.rotation.z = 1.22 + Math.sin(wt * 16) * 0.12;
-          robotRoot.rotation.x = 0.32;
+          robotRoot.position.y = -0.36 + Math.abs(Math.sin(wt * 12)) * 0.04;
+          robotRoot.position.z = -0.25;
+          robotRoot.rotation.x = -1.25 + Math.sin(wt * 14) * 0.1;
+          robotRoot.rotation.z = Math.sin(wt * 10) * 0.12;
           headPivot.rotation.y = Math.sin(wt * 10) * 0.22;
           leftEye.scale.y = 0.22;
           rightEye.scale.y = 0.22;
           cheekMat.opacity = 1;
         } else if (ft < 2.15) {
-          // Stage 3: Cute push-up & puppy head-shake
+          // Stage 3: Cute push-up from back & puppy head-shake
           const up = (ft - 1.25) / 0.9;
           const easeBack = 1 - Math.pow(1 - up, 3);
-          robotRoot.position.y = -0.38 * (1 - easeBack);
-          robotRoot.rotation.z = 1.22 * (1 - easeBack);
-          robotRoot.rotation.x = 0.32 * (1 - easeBack);
+          robotRoot.position.y = -0.36 * (1 - easeBack);
+          robotRoot.position.z = -0.25 * (1 - easeBack);
+          robotRoot.rotation.x = -1.25 * (1 - easeBack);
+          robotRoot.rotation.z = 0;
           headPivot.rotation.y =
             up > 0.4 ? Math.sin((up - 0.4) * 28) * 0.32 * (1 - up) : 0;
-          headPivot.rotation.z = 0;
+          headPivot.rotation.x = -0.25 * (1 - easeBack);
           leftEye.scale.y = 0.4 + easeBack * 0.6;
           rightEye.scale.y = 0.4 + easeBack * 0.6;
           cheekMat.opacity = 0.75;
@@ -307,6 +310,7 @@ export function CuteRobotWatcher() {
           // Stage 4: Back to normal!
           fallState.current.active = false;
           fallState.current.t = 0;
+          robotRoot.position.z = 0;
           robotRoot.rotation.set(0, 0, 0);
           leftEye.scale.y = 1;
           rightEye.scale.y = 1;
