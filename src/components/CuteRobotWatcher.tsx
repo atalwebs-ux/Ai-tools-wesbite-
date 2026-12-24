@@ -21,13 +21,18 @@ export function CuteRobotWatcher() {
     active: false,
     t: 0,
   });
+  const hoveredRef = useRef(false);
+
+  useEffect(() => {
+    hoveredRef.current = hovered;
+  }, [hovered]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    const width = 124;
-    const height = 132;
+    const width = 148;
+    const height = 160;
 
     let renderer: THREE.WebGLRenderer;
     try {
@@ -47,187 +52,286 @@ export function CuteRobotWatcher() {
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 100);
-    camera.position.set(0, 0.15, 5.2);
+    const camera = new THREE.PerspectiveCamera(32, width / height, 0.1, 100);
+    camera.position.set(0, 0.1, 6.2);
 
-    // Studio Lighting for true 3D depth
-    const ambientLight = new THREE.AmbientLight(0xffffff, 1.35);
+    // Warm studio lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, 1.45);
     scene.add(ambientLight);
 
-    const keyLight = new THREE.DirectionalLight(0xfff5eb, 2.2);
-    keyLight.position.set(3, 4, 5);
+    const keyLight = new THREE.DirectionalLight(0xfffaf0, 2.2);
+    keyLight.position.set(3.5, 5, 5);
     scene.add(keyLight);
 
-    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.1);
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.1);
     rimLight.position.set(-4, 2, -2);
     scene.add(rimLight);
 
-    const orangeBounce = new THREE.PointLight(0xf97316, 1.4, 8);
-    orangeBounce.position.set(1.5, -1.5, 2.5);
-    scene.add(orangeBounce);
+    const fillLight = new THREE.PointLight(0x38bdf8, 0.9, 10);
+    fillLight.position.set(0, -1, 3);
+    scene.add(fillLight);
 
-    // Root floating group
+    // Root group for floating + backward fall
     const robotRoot = new THREE.Group();
     scene.add(robotRoot);
 
-    // Materials
-    const shellMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf8fafc,
-      roughness: 0.18,
-      metalness: 0.05,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.12,
-    });
-
-    const accentOrangeMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf97316,
+    // Materials matching the reference chibi robot
+    const whiteShellMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf7f6f2,
       roughness: 0.22,
-      metalness: 0.15,
+      metalness: 0.04,
       clearcoat: 0.85,
+      clearcoatRoughness: 0.15,
     });
 
-    const metalMat = new THREE.MeshStandardMaterial({
-      color: 0x64748b,
-      roughness: 0.35,
-      metalness: 0.8,
+    const darkJointMat = new THREE.MeshStandardMaterial({
+      color: 0x334155,
+      roughness: 0.45,
+      metalness: 0.55,
+    });
+
+    const wheelMat = new THREE.MeshStandardMaterial({
+      color: 0x1e293b,
+      roughness: 0.5,
+      metalness: 0.35,
+    });
+
+    const scarfMat = new THREE.MeshStandardMaterial({
+      color: 0x2563eb,
+      roughness: 0.72,
+      metalness: 0.02,
+    });
+
+    const scarfDarkMat = new THREE.MeshStandardMaterial({
+      color: 0x1d4ed8,
+      roughness: 0.75,
     });
 
     const visorMat = new THREE.MeshPhysicalMaterial({
-      color: 0x0b1120,
-      roughness: 0.08,
-      metalness: 0.2,
+      color: 0x090d16,
+      roughness: 0.06,
+      metalness: 0.18,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
+      clearcoatRoughness: 0.04,
     });
 
-    const eyeGlowMat = new THREE.MeshStandardMaterial({
+    const cyanGlowMat = new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
       emissive: 0x38bdf8,
-      emissiveIntensity: 1.6,
+      emissiveIntensity: 1.8,
       roughness: 0.1,
     });
 
-    const catchlightMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-
-    const cheekMat = new THREE.MeshStandardMaterial({
-      color: 0xfb7185,
-      emissive: 0xf43f5e,
-      emissiveIntensity: 0.45,
-      transparent: true,
-      opacity: 0.75,
-    });
-
-    // Stationary 3D Torso & Neck
-    const torsoGeo = new RoundedBoxGeometry(0.92, 0.44, 0.72, 4, 0.18);
-    const torso = new THREE.Mesh(torsoGeo, shellMat);
-    torso.position.set(0, -0.82, 0);
-    robotRoot.add(torso);
-
-    const coreGeo = new THREE.SphereGeometry(0.11, 20, 20);
-    const core = new THREE.Mesh(coreGeo, accentOrangeMat);
-    core.position.set(0, -0.8, 0.33);
-    robotRoot.add(core);
-
-    const neckGeo = new THREE.CylinderGeometry(0.18, 0.22, 0.26, 20);
-    const neck = new THREE.Mesh(neckGeo, metalMat);
-    neck.position.set(0, -0.54, 0);
-    robotRoot.add(neck);
-
-    // 3D Rotating Head ("Mundi") pivoting on neck
-    const headPivot = new THREE.Group();
-    headPivot.position.set(0, -0.42, 0);
-    robotRoot.add(headPivot);
-
-    const headMeshGroup = new THREE.Group();
-    headMeshGroup.position.set(0, 0.56, 0);
-    headPivot.add(headMeshGroup);
-
-    // Rounded 3D Head Shell
-    const headGeo = new RoundedBoxGeometry(1.48, 1.14, 1.18, 6, 0.36);
-    const headMesh = new THREE.Mesh(headGeo, shellMat);
-    headMeshGroup.add(headMesh);
-
-    // 3D Dark Glossy Visor
-    const visorGeo = new RoundedBoxGeometry(1.16, 0.7, 0.22, 5, 0.16);
-    const visorMesh = new THREE.Mesh(visorGeo, visorMat);
-    visorMesh.position.set(0, 0.02, 0.52);
-    headMeshGroup.add(visorMesh);
-
-    // 3D Ear Pods (Left & Right)
-    const earGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.16, 24);
-    const leftEar = new THREE.Mesh(earGeo, accentOrangeMat);
-    leftEar.rotation.z = Math.PI / 2;
-    leftEar.position.set(-0.78, 0.02, 0);
-    headMeshGroup.add(leftEar);
-
-    const rightEar = new THREE.Mesh(earGeo, accentOrangeMat);
-    rightEar.rotation.z = Math.PI / 2;
-    rightEar.position.set(0.78, 0.02, 0);
-    headMeshGroup.add(rightEar);
-
-    // 3D Antenna + Glowing Orb
-    const stemGeo = new THREE.CylinderGeometry(0.035, 0.045, 0.26, 14);
-    const stem = new THREE.Mesh(stemGeo, metalMat);
-    stem.position.set(0, 0.68, 0);
-    headMeshGroup.add(stem);
-
-    const bulbMat = new THREE.MeshStandardMaterial({
-      color: 0xf97316,
-      emissive: 0xf97316,
-      emissiveIntensity: 1.5,
+    const blueOrbMat = new THREE.MeshStandardMaterial({
+      color: 0x3b82f6,
+      emissive: 0x2563eb,
+      emissiveIntensity: 1.3,
       roughness: 0.15,
     });
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 20), bulbMat);
-    bulb.position.set(0, 0.84, 0);
-    headMeshGroup.add(bulb);
 
-    // 3D Eyes inside Visor
+    const backpackMat = new THREE.MeshStandardMaterial({
+      color: 0xc29b6f,
+      roughness: 0.78,
+    });
+
+    // === CHUBBY BODY ===
+    const bodyGroup = new THREE.Group();
+    bodyGroup.position.set(0, -0.78, 0);
+    robotRoot.add(bodyGroup);
+
+    const torsoGeo = new THREE.SphereGeometry(0.62, 28, 28);
+    torsoGeo.scale(1.0, 0.92, 0.9);
+    const torso = new THREE.Mesh(torsoGeo, whiteShellMat);
+    bodyGroup.add(torso);
+
+    // Cute Kraft Backpack on the back
+    const pack = new THREE.Mesh(
+      new RoundedBoxGeometry(0.64, 0.56, 0.3, 4, 0.08),
+      backpackMat
+    );
+    pack.position.set(0, 0.06, -0.52);
+    bodyGroup.add(pack);
+
+    // === COZY BLUE SCARF around neck ===
+    const scarfRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.49, 0.14, 18, 36),
+      scarfMat
+    );
+    scarfRing.rotation.x = Math.PI / 2;
+    scarfRing.position.set(0, 0.44, 0.02);
+    bodyGroup.add(scarfRing);
+
+    // Two cute scarf tails in front
+    const tail1 = new THREE.Mesh(
+      new RoundedBoxGeometry(0.2, 0.42, 0.1, 4, 0.05),
+      scarfMat
+    );
+    tail1.position.set(0.16, 0.24, 0.54);
+    tail1.rotation.z = -0.18;
+    tail1.rotation.x = -0.12;
+    bodyGroup.add(tail1);
+
+    const tail2 = new THREE.Mesh(
+      new RoundedBoxGeometry(0.16, 0.34, 0.09, 4, 0.04),
+      scarfDarkMat
+    );
+    tail2.position.set(0.02, 0.25, 0.52);
+    tail2.rotation.z = 0.14;
+    tail2.rotation.x = -0.12;
+    bodyGroup.add(tail2);
+
+    // === TWO CUTE WHEELS AT BOTTOM ===
+    const makeWheel = (x: number) => {
+      const wGroup = new THREE.Group();
+      wGroup.position.set(x, -0.48, 0.04);
+
+      const tire = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.22, 0.22, 0.18, 24),
+        wheelMat
+      );
+      tire.rotation.z = Math.PI / 2;
+      wGroup.add(tire);
+
+      const hub = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.1, 0.1, 0.19, 16),
+        darkJointMat
+      );
+      hub.rotation.z = Math.PI / 2;
+      wGroup.add(hub);
+
+      return wGroup;
+    };
+
+    const leftWheel = makeWheel(-0.48);
+    const rightWheel = makeWheel(0.48);
+    bodyGroup.add(leftWheel, rightWheel);
+
+    // === CUTE CHUBBY ARMS ===
+    const makeArm = (side: -1 | 1) => {
+      const armPivot = new THREE.Group();
+      armPivot.position.set(side * 0.58, 0.22, 0.06);
+
+      const upper = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.11, 0.26, 8, 16),
+        whiteShellMat
+      );
+      upper.position.set(side * 0.08, -0.16, 0);
+      upper.rotation.z = side * 0.28;
+      armPivot.add(upper);
+
+      const hand = new THREE.Mesh(
+        new THREE.SphereGeometry(0.115, 16, 16),
+        darkJointMat
+      );
+      hand.position.set(side * 0.16, -0.34, 0.04);
+      armPivot.add(hand);
+
+      return armPivot;
+    };
+
+    const leftArm = makeArm(-1);
+    const rightArm = makeArm(1);
+    bodyGroup.add(leftArm, rightArm);
+
+    // === BIG ROUND 3D HEAD ("Mundi") ===
+    const headPivot = new THREE.Group();
+    headPivot.position.set(0, -0.26, 0);
+    robotRoot.add(headPivot);
+
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 0.62, 0);
+    headPivot.add(headGroup);
+
+    // Smooth round helmet head
+    const headGeo = new RoundedBoxGeometry(1.56, 1.28, 1.32, 8, 0.52);
+    const headMesh = new THREE.Mesh(headGeo, whiteShellMat);
+    headGroup.add(headMesh);
+
+    // Dark glossy visor face screen
+    const visorGeo = new RoundedBoxGeometry(1.16, 0.84, 0.24, 6, 0.28);
+    const visorMesh = new THREE.Mesh(visorGeo, visorMat);
+    visorMesh.position.set(0, -0.02, 0.58);
+    headGroup.add(visorMesh);
+
+    // Circular Ear Cups with glowing cyan rings
+    const makeEar = (side: -1 | 1) => {
+      const earGroup = new THREE.Group();
+      earGroup.position.set(side * 0.78, 0, 0);
+
+      const cup = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.24, 0.14, 24),
+        whiteShellMat
+      );
+      cup.rotation.z = Math.PI / 2;
+      earGroup.add(cup);
+
+      const inner = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.15, 0.15, 0.15, 20),
+        darkJointMat
+      );
+      inner.rotation.z = Math.PI / 2;
+      earGroup.add(inner);
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.15, 0.025, 10, 24),
+        cyanGlowMat
+      );
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(side * 0.075, 0, 0);
+      earGroup.add(ring);
+
+      return earGroup;
+    };
+
+    headGroup.add(makeEar(-1), makeEar(1));
+
+    // Top Antenna + Blue Glowing Orb
+    const stem = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.032, 0.04, 0.34, 14),
+      darkJointMat
+    );
+    stem.position.set(0, 0.74, 0);
+    headGroup.add(stem);
+
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.115, 20, 20),
+      blueOrbMat
+    );
+    bulb.position.set(0, 0.94, 0);
+    headGroup.add(bulb);
+
+    // Cute Happy / Expressive Glowing Cyan Eyes inside Visor
     const eyesGroup = new THREE.Group();
-    eyesGroup.position.set(0, 0.08, 0.62);
-    headMeshGroup.add(eyesGroup);
+    eyesGroup.position.set(0, 0.04, 0.71);
+    headGroup.add(eyesGroup);
 
-    const makeEye = (x: number) => {
+    const makeHappyEye = (x: number) => {
       const eyeHolder = new THREE.Group();
       eyeHolder.position.set(x, 0, 0);
 
-      const eyeBall = new THREE.Mesh(
-        new THREE.SphereGeometry(0.135, 24, 24),
-        eyeGlowMat
+      // Cute glowing pill/arc eye
+      const eyeMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.13, 24, 24),
+        cyanGlowMat
       );
-      eyeBall.scale.set(0.95, 1.1, 0.55);
-      eyeHolder.add(eyeBall);
-
-      const glint = new THREE.Mesh(
-        new THREE.SphereGeometry(0.042, 12, 12),
-        catchlightMat
-      );
-      glint.position.set(-0.04, 0.045, 0.06);
-      eyeHolder.add(glint);
+      eyeMesh.scale.set(1.05, 1.15, 0.45);
+      eyeHolder.add(eyeMesh);
 
       return eyeHolder;
     };
 
-    const leftEye = makeEye(-0.25);
-    const rightEye = makeEye(0.25);
+    const leftEye = makeHappyEye(-0.24);
+    const rightEye = makeHappyEye(0.24);
     eyesGroup.add(leftEye, rightEye);
 
-    // Cute Smile & Blush Cheeks
-    const smileGeo = new THREE.TorusGeometry(0.11, 0.022, 12, 24, Math.PI);
-    const smile = new THREE.Mesh(smileGeo, eyeGlowMat);
+    // Cute Smile
+    const smile = new THREE.Mesh(
+      new THREE.TorusGeometry(0.1, 0.022, 12, 24, Math.PI),
+      cyanGlowMat
+    );
     smile.rotation.z = Math.PI;
-    smile.position.set(0, -0.1, 0.62);
-    headMeshGroup.add(smile);
-
-    const cheekGeo = new THREE.SphereGeometry(0.065, 16, 16);
-    const leftCheek = new THREE.Mesh(cheekGeo, cheekMat);
-    leftCheek.scale.set(1.3, 0.7, 0.4);
-    leftCheek.position.set(-0.37, -0.09, 0.61);
-    headMeshGroup.add(leftCheek);
-
-    const rightCheek = new THREE.Mesh(cheekGeo, cheekMat);
-    rightCheek.scale.set(1.3, 0.7, 0.4);
-    rightCheek.position.set(0.37, -0.09, 0.61);
-    headMeshGroup.add(rightCheek);
+    smile.position.set(0, -0.14, 0.71);
+    headGroup.add(smile);
 
     // Cursor tracking state
     let targetYaw = 0;
@@ -246,8 +350,8 @@ export function CuteRobotWatcher() {
       const nx = Math.max(-1, Math.min(1, dx / 360));
       const ny = Math.max(-1, Math.min(1, dy / 360));
 
-      targetYaw = nx * 0.68; // ~39 deg real 3D head turn
-      targetPitch = ny * 0.42; // ~24 deg up/down tilt
+      targetYaw = nx * 0.65;
+      targetPitch = ny * 0.38;
       targetEyeX = nx * 0.055;
       targetEyeY = -ny * 0.04;
     };
@@ -264,7 +368,6 @@ export function CuteRobotWatcher() {
       const dt = clock.getDelta();
       const elapsed = clock.getElapsedTime();
 
-      // Gentle 3D floating bob or Cute Fall & Get-Up sequence
       if (fallState.current.active) {
         fallState.current.t += dt;
         const ft = fallState.current.t;
@@ -273,50 +376,58 @@ export function CuteRobotWatcher() {
           // Stage 1: Startled hop & fall backward (-X rotation)
           const p = ft / 0.45;
           const easeOut = 1 - Math.pow(1 - p, 3);
-          robotRoot.position.y = Math.sin(p * Math.PI) * 0.2 - easeOut * 0.36;
-          robotRoot.position.z = -easeOut * 0.25;
-          robotRoot.rotation.x = -easeOut * 1.25;
-          robotRoot.rotation.z = easeOut * 0.1;
-          headPivot.rotation.x = -easeOut * 0.25;
+          robotRoot.position.y = Math.sin(p * Math.PI) * 0.22 - easeOut * 0.38;
+          robotRoot.position.z = -easeOut * 0.3;
+          robotRoot.rotation.x = -easeOut * 1.28;
+          robotRoot.rotation.z = easeOut * 0.08;
+          headPivot.rotation.x = -easeOut * 0.22;
+          leftArm.rotation.z = -0.8;
+          rightArm.rotation.z = 0.8;
           leftEye.scale.y = 0.25;
           rightEye.scale.y = 0.25;
-          cheekMat.opacity = 1;
         } else if (ft < 1.25) {
-          // Stage 2: Cute wiggle while lying on its back
+          // Stage 2: Cute wiggle on its back
           const wt = ft - 0.45;
-          robotRoot.position.y = -0.36 + Math.abs(Math.sin(wt * 12)) * 0.04;
-          robotRoot.position.z = -0.25;
-          robotRoot.rotation.x = -1.25 + Math.sin(wt * 14) * 0.1;
+          robotRoot.position.y = -0.38 + Math.abs(Math.sin(wt * 12)) * 0.04;
+          robotRoot.position.z = -0.3;
+          robotRoot.rotation.x = -1.28 + Math.sin(wt * 14) * 0.1;
           robotRoot.rotation.z = Math.sin(wt * 10) * 0.12;
-          headPivot.rotation.y = Math.sin(wt * 10) * 0.22;
+          headPivot.rotation.y = Math.sin(wt * 10) * 0.24;
+          leftArm.rotation.z = -0.9 + Math.sin(wt * 18) * 0.3;
+          rightArm.rotation.z = 0.9 - Math.sin(wt * 18) * 0.3;
           leftEye.scale.y = 0.22;
           rightEye.scale.y = 0.22;
-          cheekMat.opacity = 1;
-        } else if (ft < 2.15) {
-          // Stage 3: Cute push-up from back & puppy head-shake
-          const up = (ft - 1.25) / 0.9;
+        } else if (ft < 2.2) {
+          // Stage 3: Cute push-up & "Yay!" arms raise
+          const up = (ft - 1.25) / 0.95;
           const easeBack = 1 - Math.pow(1 - up, 3);
-          robotRoot.position.y = -0.36 * (1 - easeBack);
-          robotRoot.position.z = -0.25 * (1 - easeBack);
-          robotRoot.rotation.x = -1.25 * (1 - easeBack);
+          robotRoot.position.y = -0.38 * (1 - easeBack);
+          robotRoot.position.z = -0.3 * (1 - easeBack);
+          robotRoot.rotation.x = -1.28 * (1 - easeBack);
           robotRoot.rotation.z = 0;
           headPivot.rotation.y =
-            up > 0.4 ? Math.sin((up - 0.4) * 28) * 0.32 * (1 - up) : 0;
-          headPivot.rotation.x = -0.25 * (1 - easeBack);
+            up > 0.35 ? Math.sin((up - 0.35) * 26) * 0.28 * (1 - up) : 0;
+          headPivot.rotation.x = -0.22 * (1 - easeBack);
+          // Celebrate with raised arms!
+          const cheer = Math.sin(up * Math.PI);
+          leftArm.rotation.z = -cheer * 2.1;
+          rightArm.rotation.z = cheer * 2.1;
           leftEye.scale.y = 0.4 + easeBack * 0.6;
           rightEye.scale.y = 0.4 + easeBack * 0.6;
-          cheekMat.opacity = 0.75;
         } else {
           // Stage 4: Back to normal!
           fallState.current.active = false;
           fallState.current.t = 0;
           robotRoot.position.z = 0;
           robotRoot.rotation.set(0, 0, 0);
+          leftArm.rotation.z = 0;
+          rightArm.rotation.z = 0;
           leftEye.scale.y = 1;
           rightEye.scale.y = 1;
           setReactionText(null);
         }
       } else {
+        // Gentle floating bob
         robotRoot.position.y = Math.sin(elapsed * 2.2) * 0.06;
         robotRoot.rotation.z += (0 - robotRoot.rotation.z) * 0.15;
         robotRoot.rotation.x += (0 - robotRoot.rotation.x) * 0.15;
@@ -324,11 +435,20 @@ export function CuteRobotWatcher() {
         // Smoothly rotate 3D head ("mundi") toward cursor
         headPivot.rotation.y += (targetYaw - headPivot.rotation.y) * 0.14;
         headPivot.rotation.x += (targetPitch - headPivot.rotation.x) * 0.14;
-        headPivot.rotation.z += (targetYaw * 0.15 - headPivot.rotation.z) * 0.1;
+        headPivot.rotation.z += (targetYaw * 0.14 - headPivot.rotation.z) * 0.1;
+
+        // Cute waving arm on hover!
+        if (hoveredRef.current) {
+          rightArm.rotation.z +=
+            (2.2 + Math.sin(elapsed * 10) * 0.35 - rightArm.rotation.z) * 0.2;
+        } else {
+          rightArm.rotation.z += (0 - rightArm.rotation.z) * 0.15;
+        }
+        leftArm.rotation.z += (0 - leftArm.rotation.z) * 0.15;
 
         // Subtle eye shift inside visor
         eyesGroup.position.x += (targetEyeX - eyesGroup.position.x) * 0.2;
-        eyesGroup.position.y += (0.08 + targetEyeY - eyesGroup.position.y) * 0.2;
+        eyesGroup.position.y += (0.04 + targetEyeY - eyesGroup.position.y) * 0.2;
 
         // Periodic blink
         blinkTimer += dt;
@@ -350,7 +470,7 @@ export function CuteRobotWatcher() {
       }
 
       // Soft antenna pulse
-      bulbMat.emissiveIntensity = 1.2 + Math.sin(elapsed * 3.5) * 0.45;
+      blueOrbMat.emissiveIntensity = 1.1 + Math.sin(elapsed * 3.5) * 0.45;
 
       renderer.render(scene, camera);
     };
@@ -375,7 +495,7 @@ export function CuteRobotWatcher() {
       if (fallState.current.active) setReactionText("Ow... wait! 🥺");
     }, 450);
     setTimeout(() => {
-      if (fallState.current.active) setReactionText("I'm okay! Hehe ✨");
+      if (fallState.current.active) setReactionText("Yay! I'm okay! ✨");
     }, 1250);
   };
 
@@ -400,8 +520,8 @@ export function CuteRobotWatcher() {
     );
     if (movedDist > 6) {
       pointerStart.current.moved = true;
-      const maxX = Math.max(0, window.innerWidth - 124);
-      const maxY = Math.max(0, window.innerHeight - 132);
+      const maxX = Math.max(0, window.innerWidth - 148);
+      const maxY = Math.max(0, window.innerHeight - 160);
       const nextX = Math.max(
         0,
         Math.min(maxX, e.clientX - dragOffset.current.dx)
@@ -438,7 +558,7 @@ export function CuteRobotWatcher() {
       style={
         pos
           ? { left: `${pos.x}px`, top: `${pos.y}px` }
-          : { top: "80px", right: "20px" }
+          : { top: "78px", right: "18px" }
       }
       className={`hidden md:flex fixed z-30 select-none flex-col items-end touch-none ${
         dragging ? "cursor-grabbing" : "cursor-grab"
@@ -446,19 +566,19 @@ export function CuteRobotWatcher() {
     >
       {/* Cute Speech Bubble on Hover or Click Reaction */}
       <div
-        className={`mb-0.5 px-3 py-1 rounded-full bg-[#0F172A] text-white text-[11px] font-semibold shadow-lg border border-orange-400/40 transition-all duration-200 pointer-events-none ${
+        className={`mb-0.5 px-3 py-1 rounded-full bg-[#0F172A] text-white text-[11px] font-semibold shadow-lg border border-blue-400/40 transition-all duration-200 pointer-events-none ${
           reactionText || (hovered && !dragging)
             ? "opacity-100 translate-y-0"
             : "opacity-0 translate-y-1"
         }`}
       >
-        {reactionText ?? "Click or drag me! 🤖"}
+        {reactionText ?? "Hi! Click or drag me! 🤖"}
       </div>
 
       {/* Real 3D WebGL Canvas Container */}
       <div
         ref={containerRef}
-        className="w-[124px] h-[132px] drop-shadow-[0_10px_14px_rgba(15,23,42,0.18)]"
+        className="w-[148px] h-[160px] drop-shadow-[0_12px_16px_rgba(15,23,42,0.2)]"
       />
     </div>
   );
