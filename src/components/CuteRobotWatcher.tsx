@@ -6,7 +6,11 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 
 export function CuteRobotWatcher() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const [hovered, setHovered] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
+  const dragOffset = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
 
   useEffect(() => {
     const container = containerRef.current;
@@ -298,26 +302,70 @@ export function CuteRobotWatcher() {
     };
   }, []);
 
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const wrapper = wrapperRef.current;
+    if (!wrapper) return;
+    const rect = wrapper.getBoundingClientRect();
+    dragOffset.current = {
+      dx: e.clientX - rect.left,
+      dy: e.clientY - rect.top,
+    };
+    setPos({ x: rect.left, y: rect.top });
+    setDragging(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging) return;
+    const maxX = Math.max(0, window.innerWidth - 124);
+    const maxY = Math.max(0, window.innerHeight - 132);
+    const nextX = Math.max(0, Math.min(maxX, e.clientX - dragOffset.current.dx));
+    const nextY = Math.max(0, Math.min(maxY, e.clientY - dragOffset.current.dy));
+    setPos({ x: nextX, y: nextY });
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging) return;
+    setDragging(false);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    }
+  };
+
   return (
     <div
+      ref={wrapperRef}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
       aria-label="Cute 3D AI Robot Assistant"
-      className="hidden md:flex fixed top-[80px] right-5 z-30 select-none flex-col items-end"
+      style={
+        pos
+          ? { left: `${pos.x}px`, top: `${pos.y}px` }
+          : { top: "80px", right: "20px" }
+      }
+      className={`hidden md:flex fixed z-30 select-none flex-col items-end touch-none ${
+        dragging ? "cursor-grabbing" : "cursor-grab"
+      }`}
     >
       {/* Cute Speech Bubble on Hover */}
       <div
         className={`mb-0.5 px-3 py-1 rounded-full bg-[#0F172A] text-white text-[11px] font-semibold shadow-lg border border-orange-400/40 transition-all duration-200 pointer-events-none ${
-          hovered ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1"
+          hovered && !dragging
+            ? "opacity-100 translate-y-0"
+            : "opacity-0 translate-y-1"
         }`}
       >
-        Beep! Need AI tools? 🤖
+        Drag me anywhere! 🤖
       </div>
 
       {/* Real 3D WebGL Canvas Container */}
       <div
         ref={containerRef}
-        className="w-[124px] h-[132px] cursor-pointer drop-shadow-[0_10px_14px_rgba(15,23,42,0.18)]"
+        className="w-[124px] h-[132px] drop-shadow-[0_10px_14px_rgba(15,23,42,0.18)]"
       />
     </div>
   );
