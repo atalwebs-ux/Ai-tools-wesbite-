@@ -95,13 +95,14 @@ export function BlogPageClient() {
               The AI Edit
             </p>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-bold text-gray-900 leading-[1.08] tracking-[-0.02em]">
-              <span className="text-[#F97316]">Smart AI Tool</span> Ideas for
-              Every Workflow
+              <span className="text-[#F97316]">Smart AI Tools</span> for Every
+              Workflow
             </h1>
             <p className="text-base text-gray-600 leading-relaxed max-w-xl">
-              Discover practical AI tool guides, step-by-step tutorials, and
-              honest comparisons to make every part of your work faster, clearer,
-              and more effective.
+              Discover practical AI tools, step-by-step guides, and honest
+              comparisons to make your work faster, simpler, and more effective.
+              Explore smarter solutions, including tips for choosing the best AI
+              image generator.
             </p>
             <div className="pt-1">
               <a
@@ -280,19 +281,19 @@ export function BlogPageClient() {
                 Plan · Build · Scale
               </p>
               <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-forest">
-                AI Tool &amp; Workflow Implementation Ideas
+                AI Tools for Smarter Workflow Implementation
               </h2>
               <p className="mt-2 text-sm text-muted leading-relaxed">
-                Discover practical AI workflows, budget-friendly tool stacks,
-                and step-by-step system architectures that help your team ship
-                faster.
+                Discover the best AI tools, practical workflows, budget-friendly
+                tool stacks, and step-by-step system architectures to help your
+                team work smarter, build faster, and scale more efficiently.
               </p>
             </div>
             <Link
               href="/category/workflows"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline underline-offset-4 shrink-0"
             >
-              More Workflows
+              Explore AI Ideas
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -346,21 +347,22 @@ export function BlogPageClient() {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
           <div className="max-w-2xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
-              AI Agents &amp; Technology
+              Discover · Create · Innovate
             </p>
             <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-forest">
-              AI Tool Ideas to Make Your Work Smarter
+              Best AI Image Generator Ideas for Smarter Workflows
             </h2>
             <p className="mt-2 text-sm text-muted leading-relaxed">
-              Explore autonomous agents, evaluation harnesses, DevOps copilots,
-              and reliable automation patterns built for real-world teams.
+              Explore practical free AI tools, creative workflows, automation
+              ideas, and step-by-step guides to simplify everyday tasks, boost
+              productivity, and make your work more effective.
             </p>
           </div>
           <Link
             href="/category/ai-agents"
             className="inline-flex items-center gap-2 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white px-5 py-2.5 text-sm font-semibold shadow-sm transition-colors shrink-0 w-fit"
           >
-            Explore AI Agents
+            Explore AI Ideas
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
