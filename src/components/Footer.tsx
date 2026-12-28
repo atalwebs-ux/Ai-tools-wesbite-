@@ -10,7 +10,7 @@ export function Footer() {
           <div className="space-y-2">
             <BrandLogo dark />
             <p className="text-xs sm:text-sm text-ivory/75">
-              Thoughtful AI Tool Guides for Smarter Workflows.
+              Smart AI Insights for Better, Faster Workflows.
             </p>
           </div>
 

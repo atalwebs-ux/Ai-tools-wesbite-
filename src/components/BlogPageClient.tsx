@@ -414,14 +414,15 @@ export function BlogPageClient() {
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
             <div className="max-w-2xl">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-bronze">
-                Tutorials &amp; Prompt Engineering
+                Learn · Explore · Create
               </p>
               <h2 className="mt-1 font-display text-2xl sm:text-3xl font-bold text-forest">
-                Practical AI Tutorials for Every Builder
+                Best AI Image Generator Tutorials for Every Creator
               </h2>
               <p className="mt-2 text-sm text-muted leading-relaxed">
-                Explore step-by-step tutorials, tested prompt libraries, and
-                hands-on benchmarks with clear takeaways.
+                Explore practical Best AI tools, step-by-step tutorials, tested
+                prompt libraries, and hands-on benchmarks to discover smarter
+                ways to create, experiment, and improve your workflow.
               </p>
             </div>
             <Link
@@ -441,7 +442,7 @@ export function BlogPageClient() {
               >
                 <Link
                   href={`/blog/${article.slug}`}
-                  className="h-36 w-full overflow-hidden border-b border-rule block"
+                  className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
                 >
                   <ArticleCardThumbnail type={article.thumbnailType} />
                 </Link>
@@ -541,20 +542,22 @@ export function BlogPageClient() {
               Why Choose AI Tool Nest?
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-forest leading-snug">
-              AI Adoption Made Clear and Attainable
+              Discover AI Tools That Make Work Easier
             </h2>
             <p className="text-sm text-muted leading-relaxed">
-              Whether you&apos;re exploring your first AI assistant or scaling
-              production agent pipelines, we publish helpful, hands-on research
-              to make every decision straightforward.
+              Whether you&apos;re exploring your first AI assistant or building
+              advanced workflows, we share practical insights to help you find
+              the best AI tools for your needs. From free AI tools and AI
+              productivity tools to AI tools for business, our guides make it
+              easier to choose the right solutions.
             </p>
 
             <ul className="space-y-3 pt-2">
               {[
-                "Clear information presented at an everyday level",
-                "Practical AI workflow advice for real-world teams",
-                "Comparisons that are independent and based on hands-on testing",
-                "Creative ideas for any budget and technical skill level",
+                "Clear and beginner-friendly guides covering the latest AI tools.",
+                "Practical workflow ideas using smart AI Writing Tools to improve productivity.",
+                "Independent comparisons and hands-on insights to help you find the right solutions.",
+                "Creative resources for every budget, including guides to choosing the best AI image generator.",
               ].map((item) => (
                 <li
                   key={item}
@@ -611,11 +614,12 @@ export function BlogPageClient() {
               The AI Edit
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
-              Fresh Ideas, Delivered.
+              Get Updated And Ahead Of The Curve With New Ai Discoveries
             </h2>
             <p className="text-sm text-gray-300 max-w-xl leading-relaxed">
-              Get a weekly dose of AI tool reviews, tested prompt workflows,
-              and practical tutorials to make your work smarter.
+              Enjoy weekly updates highlighting helpful AI tool reviews,
+              effective prompt workflows, and step-by-step tutorials to help you
+              work smarter and inspired.
             </p>
           </div>
 
