@@ -614,7 +614,7 @@ export function BlogPageClient() {
               The AI Edit
             </p>
             <h2 className="font-display text-3xl sm:text-4xl font-bold text-white">
-              Get Updated And Ahead Of The Curve With New Ai Discoveries
+              Get Updated And Ahead Of The Curve With New AI Discoveries
             </h2>
             <p className="text-sm text-gray-300 max-w-xl leading-relaxed">
               Enjoy weekly updates highlighting helpful AI tool reviews,
