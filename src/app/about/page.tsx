@@ -22,12 +22,12 @@ export default function AboutPage() {
               About AI Tool Nest
             </p>
             <h1 className="mt-2 font-display text-3xl sm:text-5xl font-bold text-forest leading-tight">
-              Making AI Tools Clear, Practical, and Attainable
+              Discover the Best AI Image Generator for Your Creative Needs
             </h1>
             <p className="mt-4 text-base text-muted leading-relaxed">
-              AI Tool Nest is an independent editorial publication dedicated to
-              helping builders, teams, and everyday creators choose the right AI
-              tools without the hype.
+              AI Tool Nest is an independent editorial platform helping builders,
+              teams, and everyday creators explore AI tools, compare practical
+              solutions, and make confident choices without the hype.
             </p>
           </div>
         </section>
@@ -38,15 +38,18 @@ export default function AboutPage() {
               Our Editorial Approach
             </h2>
             <p>
-              Every week, dozens of new AI apps, models, and agent frameworks
-              launch. Instead of repeating marketing claims, our team tests tools
-              on real workflows—documenting what actually works, what breaks,
-              and how much it costs.
+              New tools, models, and automation frameworks emerge for the use of
+              AI every week. Instead of just relying on marketing hype, we will
+              discuss real-world workflows that we have tried and tested to find
+              out what works, what doesn&apos;t, and whether a tool is truly of
+              value.
             </p>
             <p>
-              From Gemini photo restoration prompts to production RAG pipelines
-              and DevOps copilots, our goal is to give you clear, actionable
-              guides you can apply immediately.
+              Our guides range from the best AI tools and AI productivity tools
+              to AI tools for business, including AI Writing Tools and guidance
+              on finding the best AI image generator. Whether you&apos;re looking
+              to make everyday tasks easier or create complex systems, our focus
+              is making it easy to understand and implement just as quickly.
             </p>
           </div>
 
