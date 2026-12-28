@@ -13,23 +13,14 @@ import {
   Workflow,
   Wrench,
 } from "lucide-react";
+import type { CmsBlog, CmsCategory } from "@/lib/cms";
 import {
-  ALL_ARTICLES,
-  CATEGORIES,
-  FEATURED_ARTICLES,
-  LATEST_ARTICLES,
-  POPULAR_ARTICLES,
-  CategoryInfo,
-} from "@/data/blogData";
-import {
-  ArticleCardThumbnail,
+  CmsBlogThumbnail,
   EditorialHeroIllustration,
 } from "./ArticleThumbnails";
 
-function CategoryIcon({ icon }: { icon: CategoryInfo["icon"] }) {
+function CategoryIcon({ icon }: { icon: string }) {
   switch (icon) {
-    case "tools":
-      return <Wrench className="w-5 h-5" />;
     case "models":
       return <Cpu className="w-5 h-5" />;
     case "agents":
@@ -40,10 +31,17 @@ function CategoryIcon({ icon }: { icon: CategoryInfo["icon"] }) {
       return <Sparkles className="w-5 h-5" />;
     case "coding":
       return <Code2 className="w-5 h-5" />;
+    default:
+      return <Wrench className="w-5 h-5" />;
   }
 }
 
-export function BlogPageClient() {
+interface BlogPageClientProps {
+  blogs: CmsBlog[];
+  categories: CmsCategory[];
+}
+
+export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
@@ -54,36 +52,34 @@ export function BlogPageClient() {
     setEmail("");
   };
 
-  const planBuildScale = ALL_ARTICLES.filter((a) => a.stage).slice(0, 3);
-  const agentCards = ALL_ARTICLES.slice(2, 6);
-  const tutorialCards = ALL_ARTICLES.slice(0, 4);
+  const featuredList = blogs.filter((b) => b.featured);
+  const featuredCards = (featuredList.length >= 3 ? featuredList : blogs).slice(
+    0,
+    3
+  );
+  const latestCards = blogs.slice(0, 6);
+  const stageCards = blogs.slice(0, 3);
+  const stageLabels = ["Plan", "Build", "Scale"] as const;
+  const discoverCards = blogs.slice(2, 6).length >= 4 ? blogs.slice(2, 6) : blogs.slice(0, 4);
+  const tutorialCards = blogs.slice(0, 4);
+  const popularCards = [...blogs]
+    .sort((a, b) => (b.reads || 0) - (a.reads || 0))
+    .slice(0, 5);
 
-  const teamGroups = [
-    {
-      name: "Founders",
-      slug: "ai-tools",
-      thumb: "directory" as const,
-      articles: [ALL_ARTICLES[1], ALL_ARTICLES[2]],
-    },
-    {
-      name: "Developers",
-      slug: "ai-coding",
-      thumb: "devops" as const,
-      articles: [ALL_ARTICLES[4], ALL_ARTICLES[6]],
-    },
-    {
-      name: "Marketers",
-      slug: "workflows",
-      thumb: "scraping" as const,
-      articles: [ALL_ARTICLES[5], ALL_ARTICLES[0]],
-    },
-    {
-      name: "Builders",
-      slug: "ai-agents",
-      thumb: "eval-driven" as const,
-      articles: [ALL_ARTICLES[7], ALL_ARTICLES[9]],
-    },
-  ];
+  const teamGroups = categories.slice(0, 4).map((cat, idx) => {
+    const matching = blogs.filter(
+      (b) => b.category.toLowerCase() === cat.label.toLowerCase()
+    );
+    const groupArticles = (matching.length >= 2 ? matching : blogs.slice(idx * 2)).slice(0, 2);
+    const fallbackArticle = groupArticles[0] || blogs[0];
+    return {
+      name: cat.label,
+      slug: cat.slug,
+      image: fallbackArticle?.image || "directory",
+      imageAlt: fallbackArticle?.imageAlt || cat.label,
+      articles: groupArticles,
+    };
+  });
 
   return (
     <main id="main" className="flex-1">
@@ -136,7 +132,7 @@ export function BlogPageClient() {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {CATEGORIES.map((cat) => (
+          {categories.slice(0, 6).map((cat) => (
             <Link
               key={cat.slug}
               href={`/category/${cat.slug}`}
@@ -174,29 +170,32 @@ export function BlogPageClient() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {FEATURED_ARTICLES.slice(0, 3).map((article) => (
+          {featuredCards.map((article) => (
             <article
               key={article.id}
               className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
             >
               <Link
-                href={`/blog/${article.slug}`}
+                href={`/blog/${article.id}`}
                 className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
               >
-                <ArticleCardThumbnail type={article.thumbnailType} />
+                <CmsBlogThumbnail
+                  image={article.image}
+                  alt={article.imageAlt || article.title}
+                />
               </Link>
               <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
                     {article.category}
                   </span>
-                  <Link href={`/blog/${article.slug}`}>
+                  <Link href={`/blog/${article.id}`}>
                     <h3 className="mt-2 font-display text-lg font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                       {article.title}
                     </h3>
                   </Link>
                   <p className="mt-2 text-sm text-muted leading-relaxed line-clamp-2">
-                    {article.excerpt}
+                    {article.intro}
                   </p>
                 </div>
 
@@ -205,7 +204,7 @@ export function BlogPageClient() {
                     By {article.author} · {article.date}
                   </span>
                   <Link
-                    href={`/blog/${article.slug}`}
+                    href={`/blog/${article.id}`}
                     className="font-semibold text-forest inline-flex items-center gap-1 hover:underline"
                   >
                     Read More <ArrowRight className="w-3.5 h-3.5" />
@@ -238,33 +237,36 @@ export function BlogPageClient() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {LATEST_ARTICLES.map((article) => (
+          {latestCards.map((article) => (
             <article
               key={article.id}
               className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
             >
               <Link
-                href={`/blog/${article.slug}`}
+                href={`/blog/${article.id}`}
                 className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
               >
-                <ArticleCardThumbnail type={article.thumbnailType} />
+                <CmsBlogThumbnail
+                  image={article.image}
+                  alt={article.imageAlt || article.title}
+                />
               </Link>
               <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
                     {article.category}
                   </span>
-                  <Link href={`/blog/${article.slug}`}>
+                  <Link href={`/blog/${article.id}`}>
                     <h3 className="mt-1.5 font-display text-lg font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                       {article.title}
                     </h3>
                   </Link>
                   <p className="mt-2 text-sm text-muted leading-relaxed line-clamp-2">
-                    {article.excerpt}
+                    {article.intro}
                   </p>
                 </div>
                 <p className="mt-4 pt-3 border-t border-rule text-xs text-muted">
-                  {article.date} · {article.readTime}
+                  {article.date} · {article.time} min read
                 </p>
               </div>
             </article>
@@ -290,7 +292,7 @@ export function BlogPageClient() {
               </p>
             </div>
             <Link
-              href="/category/workflows"
+              href="/category/all"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline underline-offset-4 shrink-0"
             >
               Explore AI Ideas
@@ -299,29 +301,32 @@ export function BlogPageClient() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {planBuildScale.map((article) => (
+            {stageCards.map((article, idx) => (
               <article
                 key={article.id}
                 className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
               >
                 <Link
-                  href={`/blog/${article.slug}`}
-                  className="h-44 w-full overflow-hidden border-b border-rule block"
+                  href={`/blog/${article.id}`}
+                  className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
                 >
-                  <ArticleCardThumbnail type={article.thumbnailType} />
+                  <CmsBlogThumbnail
+                    image={article.image}
+                    alt={article.imageAlt || article.title}
+                  />
                 </Link>
                 <div className="p-5 flex-1 flex flex-col justify-between">
                   <div>
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
-                      {article.category} · {article.stage}
+                      {article.category} · {article.stage || stageLabels[idx]}
                     </span>
-                    <Link href={`/blog/${article.slug}`}>
+                    <Link href={`/blog/${article.id}`}>
                       <h3 className="mt-1.5 font-display text-lg font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                         {article.title}
                       </h3>
                     </Link>
                     <p className="mt-2 text-sm text-muted leading-relaxed line-clamp-2">
-                      {article.excerpt}
+                      {article.intro}
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-rule flex items-center justify-between text-xs text-muted">
@@ -329,7 +334,7 @@ export function BlogPageClient() {
                       By {article.author} · {article.date}
                     </span>
                     <Link
-                      href={`/blog/${article.slug}`}
+                      href={`/blog/${article.id}`}
                       className="font-semibold text-forest inline-flex items-center gap-1 hover:underline"
                     >
                       Read More <ArrowRight className="w-3.5 h-3.5" />
@@ -342,7 +347,7 @@ export function BlogPageClient() {
         </div>
       </section>
 
-      {/* FOLD 6: AI Agents & Automation */}
+      {/* FOLD 6: Discover · Create · Innovate */}
       <section className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 scroll-mt-6 py-14 sm:py-16">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
           <div className="max-w-2xl">
@@ -359,7 +364,7 @@ export function BlogPageClient() {
             </p>
           </div>
           <Link
-            href="/category/ai-agents"
+            href="/category/all"
             className="inline-flex items-center gap-2 rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white px-5 py-2.5 text-sm font-semibold shadow-sm transition-colors shrink-0 w-fit"
           >
             Explore AI Ideas
@@ -368,35 +373,38 @@ export function BlogPageClient() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {agentCards.map((article) => (
+          {discoverCards.map((article) => (
             <article
               key={article.id}
               className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
             >
               <Link
-                href={`/blog/${article.slug}`}
+                href={`/blog/${article.id}`}
                 className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
               >
-                <ArticleCardThumbnail type={article.thumbnailType} />
+                <CmsBlogThumbnail
+                  image={article.image}
+                  alt={article.imageAlt || article.title}
+                />
               </Link>
               <div className="p-4 flex-1 flex flex-col justify-between">
                 <div>
                   <span className="text-[10.5px] font-semibold uppercase tracking-wider text-bronze">
                     {article.category}
                   </span>
-                  <Link href={`/blog/${article.slug}`}>
+                  <Link href={`/blog/${article.id}`}>
                     <h3 className="mt-1 font-display text-base font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                       {article.title}
                     </h3>
                   </Link>
                   <p className="mt-1.5 text-xs text-muted leading-relaxed line-clamp-2">
-                    {article.excerpt}
+                    {article.intro}
                   </p>
                 </div>
                 <div className="mt-4 pt-3 border-t border-rule flex items-center justify-between text-[11px] text-muted">
                   <span>{article.date}</span>
                   <Link
-                    href={`/blog/${article.slug}`}
+                    href={`/blog/${article.id}`}
                     className="font-semibold text-forest hover:underline"
                   >
                     Read
@@ -408,7 +416,7 @@ export function BlogPageClient() {
         </div>
       </section>
 
-      {/* FOLD 7: Tutorials & Prompt Guides (Sand Band) */}
+      {/* FOLD 7: Learn · Explore · Create (Sand Band) */}
       <section className="border-y border-rule bg-sand py-14 sm:py-16">
         <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-8">
@@ -426,7 +434,7 @@ export function BlogPageClient() {
               </p>
             </div>
             <Link
-              href="/category/prompt-engineering"
+              href="/category/all"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-forest hover:underline underline-offset-4 shrink-0"
             >
               More Tutorials
@@ -441,28 +449,31 @@ export function BlogPageClient() {
                 className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
               >
                 <Link
-                  href={`/blog/${article.slug}`}
+                  href={`/blog/${article.id}`}
                   className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
                 >
-                  <ArticleCardThumbnail type={article.thumbnailType} />
+                  <CmsBlogThumbnail
+                    image={article.image}
+                    alt={article.imageAlt || article.title}
+                  />
                 </Link>
                 <div className="p-4 flex-1 flex flex-col justify-between">
                   <div>
                     <span className="text-[10.5px] font-semibold uppercase tracking-wider text-bronze">
                       {article.category}
                     </span>
-                    <Link href={`/blog/${article.slug}`}>
+                    <Link href={`/blog/${article.id}`}>
                       <h3 className="mt-1 font-display text-base font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                         {article.title}
                       </h3>
                     </Link>
                     <p className="mt-1.5 text-xs text-muted leading-relaxed line-clamp-2">
-                      {article.excerpt}
+                      {article.intro}
                     </p>
                   </div>
                   <div className="mt-4 pt-3 border-t border-rule">
                     <Link
-                      href={`/blog/${article.slug}`}
+                      href={`/blog/${article.id}`}
                       className="text-xs font-semibold text-forest inline-flex items-center gap-1 hover:underline"
                     >
                       Read Guide <ArrowRight className="w-3.5 h-3.5" />
@@ -502,11 +513,11 @@ export function BlogPageClient() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {teamGroups.map((group) => (
             <div
-              key={group.name}
+              key={group.slug}
               className="border border-rule bg-white flex flex-col"
             >
               <div className="aspect-[1200/630] w-full overflow-hidden border-b border-rule">
-                <ArticleCardThumbnail type={group.thumb} />
+                <CmsBlogThumbnail image={group.image} alt={group.imageAlt} />
               </div>
               <Link
                 href={`/category/${group.slug}`}
@@ -521,7 +532,7 @@ export function BlogPageClient() {
                 {group.articles.map((art) => (
                   <Link
                     key={art.id}
-                    href={`/blog/${art.slug}`}
+                    href={`/blog/${art.id}`}
                     className="block text-xs font-medium text-charcoal hover:text-forest hover:underline leading-snug border-b border-rule/60 last:border-b-0 pb-2.5 last:pb-0"
                   >
                     {art.title}
@@ -582,10 +593,10 @@ export function BlogPageClient() {
             </h2>
 
             <div className="divide-y divide-rule border-y border-rule">
-              {POPULAR_ARTICLES.map((article, idx) => (
+              {popularCards.map((article, idx) => (
                 <Link
                   key={article.id}
-                  href={`/blog/${article.slug}`}
+                  href={`/blog/${article.id}`}
                   className="py-4 flex items-start gap-4 group hover:bg-sand/50 px-2 -mx-2 transition-colors"
                 >
                   <span className="font-display text-2xl font-bold text-bronze/75 leading-none w-9 shrink-0">
@@ -593,7 +604,7 @@ export function BlogPageClient() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-muted">
-                      {article.category} · {article.views} reads
+                      {article.category} · {(article.reads || 0).toLocaleString()} reads
                     </p>
                     <h3 className="mt-1 font-display text-base font-bold text-charcoal group-hover:text-forest leading-snug">
                       {article.title}

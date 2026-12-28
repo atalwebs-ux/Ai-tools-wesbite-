@@ -318,6 +318,182 @@ function buildDefaultData(): CmsData {
   };
 }
 
+function decodeHtmlEntities(text: string): string {
+  return text
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .trim();
+}
+
+function cleanWpHtml(raw: string): string {
+  return raw
+    .replace(/<!--\s*\/?wp:[^>]*-->/g, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function stripTags(html: string): string {
+  return decodeHtmlEntities(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "));
+}
+
+function guessIcon(slug: string): string {
+  if (slug.includes("model")) return "models";
+  if (slug.includes("agent")) return "agents";
+  if (slug.includes("workflow") || slug.includes("auto")) return "workflows";
+  if (slug.includes("prompt")) return "prompts";
+  if (slug.includes("cod") || slug.includes("dev")) return "coding";
+  return "tools";
+}
+
+async function importFromWordPressTables(): Promise<CmsData | null> {
+  const pool = getPool();
+  const [tables] = await pool.query<RowDataPacket[]>("SHOW TABLES LIKE 'wp_posts'");
+  if (!tables.length) return null;
+
+  const [catRows] = await pool.query<RowDataPacket[]>(
+    "SELECT t.term_id, t.name, t.slug, tt.description FROM wp_terms t JOIN wp_term_taxonomy tt ON t.term_id = tt.term_id WHERE tt.taxonomy = 'category' ORDER BY tt.count DESC"
+  );
+
+  const wpCategories: CmsCategory[] = catRows.map((c) => {
+    const label = decodeHtmlEntities(String(c.name));
+    const slug = String(c.slug);
+    return {
+      label,
+      nav: label,
+      icon: guessIcon(slug),
+      slug,
+      description:
+        String(c.description || "") ||
+        `Browse practical ${label.toLowerCase()} guides and ideas.`,
+      seoTitle: `${label} | AI Tool Nest`,
+      seoDescription: `Explore ${label.toLowerCase()} guides, tips, and inspiration.`,
+    };
+  });
+
+  const [postRows] = await pool.query<RowDataPacket[]>(
+    "SELECT p.ID, p.post_title, p.post_name, p.post_excerpt, p.post_content, p.post_date, p.post_modified, u.display_name AS author_name FROM wp_posts p LEFT JOIN wp_users u ON p.post_author = u.ID WHERE p.post_status = 'publish' AND p.post_type = 'post' ORDER BY p.post_date DESC"
+  );
+
+  const [relRows] = await pool.query<RowDataPacket[]>(
+    "SELECT tr.object_id, t.name FROM wp_term_relationships tr JOIN wp_term_taxonomy tt ON tr.term_taxonomy_id = tt.term_taxonomy_id JOIN wp_terms t ON tt.term_id = t.term_id WHERE tt.taxonomy = 'category'"
+  );
+  const catByPost = new Map<number, string>();
+  for (const r of relRows) {
+    if (!catByPost.has(Number(r.object_id))) {
+      catByPost.set(Number(r.object_id), decodeHtmlEntities(String(r.name)));
+    }
+  }
+
+  const [metaRows] = await pool.query<RowDataPacket[]>(
+    "SELECT post_id, meta_key, meta_value FROM wp_postmeta WHERE meta_key IN ('_thumbnail_id', 'rank_math_title', 'rank_math_description', 'rank_math_focus_keyword')"
+  );
+  const metaByPost = new Map<number, Record<string, string>>();
+  const thumbIds = new Set<number>();
+  for (const m of metaRows) {
+    const pid = Number(m.post_id);
+    const entry = metaByPost.get(pid) || {};
+    entry[String(m.meta_key)] = String(m.meta_value || "");
+    metaByPost.set(pid, entry);
+    if (m.meta_key === "_thumbnail_id" && m.meta_value) {
+      thumbIds.add(Number(m.meta_value));
+    }
+  }
+
+  const thumbUrlById = new Map<number, string>();
+  if (thumbIds.size > 0) {
+    const ids = Array.from(thumbIds).join(",");
+    const [attRows] = await pool.query<RowDataPacket[]>(
+      `SELECT ID, guid FROM wp_posts WHERE ID IN (${ids})`
+    );
+    for (const a of attRows) {
+      const url = String(a.guid || "").replace(/^http:\/\//i, "https://");
+      if (url) thumbUrlById.set(Number(a.ID), url);
+    }
+  }
+
+  const wpBlogs: CmsBlog[] = postRows.map((p, index) => {
+    const pid = Number(p.ID);
+    const title = decodeHtmlEntities(String(p.post_title));
+    const slug = String(p.post_name || `post-${pid}`);
+    const bodyHtml = cleanWpHtml(String(p.post_content || ""));
+    const plain = stripTags(bodyHtml);
+    const meta = metaByPost.get(pid) || {};
+    const excerpt =
+      decodeHtmlEntities(String(p.post_excerpt || "")) ||
+      meta.rank_math_description ||
+      `${plain.slice(0, 165).trim()}...`;
+    const category = catByPost.get(pid) || wpCategories[0]?.label || "AI Tools";
+    const thumbId = Number(meta._thumbnail_id || 0);
+    const image = thumbUrlById.get(thumbId) || "directory";
+    const words = plain ? plain.split(" ").length : 600;
+    const time = Math.max(3, Math.round(words / 220));
+    const date = new Date(String(p.post_date)).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+    const updatedDate = new Date(
+      String(p.post_modified || p.post_date)
+    ).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+
+    return {
+      id: slug,
+      title,
+      category,
+      categorySlug: slugify(category),
+      image,
+      imageAlt: title,
+      time,
+      reads: Math.max(1200, 5200 - index * 210),
+      author: String(p.author_name || "AI Tool Nest"),
+      authorRole: "Editorial Team",
+      date,
+      updatedDate,
+      featured: index < 3,
+      tags: [category],
+      intro: excerpt,
+      tips: [],
+      bodyHtml,
+      seo: {
+        seoTitle: decodeHtmlEntities(
+          meta.rank_math_title || `${title} | AI Tool Nest`
+        ),
+        seoDescription: decodeHtmlEntities(
+          meta.rank_math_description || excerpt
+        ),
+        seoKeywords: meta.rank_math_focus_keyword || category.toLowerCase(),
+        canonicalUrl: `https://aitoolnest.com/blog/${slug}`,
+        ogTitle: decodeHtmlEntities(meta.rank_math_title || title),
+        ogDescription: decodeHtmlEntities(
+          meta.rank_math_description || excerpt
+        ),
+        ogImage: image.startsWith("http") ? image : undefined,
+        robots: "index, follow",
+        noIndex: false,
+        schemaType: "BlogPosting",
+        schemaTypes: ["BlogPosting"],
+      },
+    };
+  });
+
+  const defaults = buildDefaultData();
+  return {
+    blogs: wpBlogs.length > 0 ? wpBlogs : defaults.blogs,
+    categories:
+      wpCategories.length > 0 ? wpCategories : defaults.categories,
+    pages: defaults.pages,
+    globalSeo: defaults.globalSeo,
+  };
+}
+
 export async function readCmsDataAsync(): Promise<CmsData> {
   try {
     const pool = getPool();
@@ -340,7 +516,35 @@ export async function readCmsDataAsync(): Promise<CmsData> {
       };
     }
 
-    const seed = readCmsData();
+    // Check if shr_cms_store already has data (non-destructive)
+    try {
+      const [shrRows] = await pool.query<RowDataPacket[]>(
+        "SELECT payload FROM shr_cms_store WHERE id = 'main' LIMIT 1"
+      );
+      if (shrRows.length > 0 && shrRows[0].payload) {
+        const parsed = JSON.parse(String(shrRows[0].payload)) as Partial<CmsData>;
+        const defaults = buildDefaultData();
+        const migrated: CmsData = {
+          blogs: Array.isArray(parsed.blogs) ? parsed.blogs : defaults.blogs,
+          categories: Array.isArray(parsed.categories)
+            ? parsed.categories
+            : defaults.categories,
+          pages: Array.isArray(parsed.pages) ? parsed.pages : defaults.pages,
+          globalSeo: parsed.globalSeo ?? defaults.globalSeo,
+        };
+        await pool.query(
+          "INSERT IGNORE INTO atn_cms_store (id, payload) VALUES ('main', ?)",
+          [JSON.stringify(migrated)]
+        );
+        return migrated;
+      }
+    } catch {
+      // shr_cms_store does not exist; continue to WordPress check
+    }
+
+    // First-time non-destructive seed: preserve existing WordPress blogs & categories if present!
+    const imported = await importFromWordPressTables();
+    const seed = imported ?? readCmsData();
     await pool.query(
       "INSERT IGNORE INTO atn_cms_store (id, payload) VALUES ('main', ?)",
       [JSON.stringify(seed)]

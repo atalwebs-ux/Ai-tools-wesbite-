@@ -1,6 +1,47 @@
 import React from "react";
 import { BlogArticle } from "@/data/blogData";
 
+const VALID_THUMB_TYPES = new Set<string>([
+  "featured-gemini",
+  "directory",
+  "multi-agent",
+  "surveillance",
+  "devops",
+  "scraping",
+  "rag-fail",
+  "prompt-context-harness",
+  "rag-alternatives",
+  "eval-driven",
+]);
+
+export function CmsBlogThumbnail({
+  image,
+  alt,
+}: {
+  image: string;
+  alt: string;
+}) {
+  if (
+    image &&
+    (image.startsWith("http") ||
+      image.startsWith("/") ||
+      image.startsWith("data:"))
+  ) {
+    return (
+      <img
+        src={image}
+        alt={alt}
+        className="w-full h-full object-cover"
+        loading="lazy"
+      />
+    );
+  }
+  const type = VALID_THUMB_TYPES.has(image)
+    ? (image as BlogArticle["thumbnailType"])
+    : "directory";
+  return <ArticleCardThumbnail type={type} />;
+}
+
 export function EditorialHeroIllustration() {
   return (
     <div className="relative w-full h-[320px] sm:h-[400px] lg:h-[440px] rounded-2xl bg-gradient-to-br from-[#FFF1E6] via-[#FFE8D6] to-[#F5F3FF] overflow-hidden border border-orange-200/70">

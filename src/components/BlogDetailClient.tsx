@@ -15,12 +15,20 @@ import {
   Share2,
   User,
 } from "lucide-react";
-import { BlogArticle } from "@/data/blogData";
-import { ArticleCardThumbnail } from "./ArticleThumbnails";
+import type { CmsBlog } from "@/lib/cms";
+import { CmsBlogThumbnail } from "./ArticleThumbnails";
 
 interface BlogDetailClientProps {
-  article: BlogArticle;
-  relatedArticles: BlogArticle[];
+  article: CmsBlog;
+  relatedArticles: CmsBlog[];
+}
+
+function slugify(text: string): string {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
 }
 
 export function BlogDetailClient({
@@ -40,6 +48,8 @@ export function BlogDetailClient({
     }
   };
 
+  const catSlug = article.categorySlug || slugify(article.category);
+
   return (
     <main className="flex-1 bg-ivory">
       {/* Editorial Hero Header */}
@@ -56,13 +66,13 @@ export function BlogDetailClient({
               </Link>
               <span>/</span>
               <Link
-                href={`/category/${article.categorySlug}`}
+                href={`/category/${catSlug}`}
                 className="font-semibold uppercase tracking-wider text-bronze hover:underline"
               >
                 {article.category}
               </Link>
               <span>·</span>
-              <span>{article.readTime}</span>
+              <span>{article.time} min read</span>
             </div>
 
             <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-forest leading-[1.12]">
@@ -70,7 +80,7 @@ export function BlogDetailClient({
             </h1>
 
             <p className="mt-4 text-base text-muted leading-relaxed max-w-3xl">
-              {article.excerpt}
+              {article.intro}
             </p>
 
             <div className="mt-6 pt-5 border-t border-rule flex flex-wrap items-center justify-between gap-4">
@@ -85,11 +95,11 @@ export function BlogDetailClient({
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-bronze" />
-                  {article.readTime}
+                  {article.time} min read
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <Eye className="w-3.5 h-3.5 text-bronze" />
-                  {article.views} reads
+                  {(article.reads || 0).toLocaleString()} reads
                 </span>
               </div>
 
@@ -138,118 +148,121 @@ export function BlogDetailClient({
           {/* Article Body */}
           <article className="lg:col-span-8 space-y-8">
             <div className="border border-rule bg-white overflow-hidden aspect-[1200/630] w-full">
-              <ArticleCardThumbnail type={article.thumbnailType} />
+              <CmsBlogThumbnail
+                image={article.image}
+                alt={article.imageAlt || article.title}
+              />
             </div>
+
+            {article.imageCaption && (
+              <p className="text-xs text-muted -mt-5 italic">
+                {article.imageCaption}
+              </p>
+            )}
 
             {/* Key Takeaways */}
-            <div className="border border-rule bg-sand-deep p-6">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-bronze mb-3">
-                <ListChecks className="w-4 h-4" />
-                Key Takeaways
-              </div>
-              <ul className="space-y-2.5">
-                {article.takeaways.map((item) => (
-                  <li
-                    key={item}
-                    className="flex items-start gap-2.5 text-sm text-charcoal leading-relaxed"
-                  >
-                    <span className="mt-2 w-1.5 h-1.5 rounded-full bg-forest shrink-0" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Sections */}
-            <div className="space-y-8">
-              {article.sections.map((section) => (
-                <section
-                  key={section.id}
-                  id={section.id}
-                  className="scroll-mt-24 space-y-4"
-                >
-                  <h2 className="font-display text-2xl sm:text-3xl font-bold text-forest">
-                    {section.heading}
-                  </h2>
-
-                  {section.paragraphs.map((p, idx) => (
-                    <p
-                      key={idx}
-                      className="text-[15.5px] text-charcoal/90 leading-7"
+            {article.tips && article.tips.length > 0 && (
+              <div className="border border-rule bg-sand-deep p-6">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-bronze mb-3">
+                  <ListChecks className="w-4 h-4" />
+                  Key Takeaways
+                </div>
+                <ul className="space-y-2.5">
+                  {article.tips.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-sm text-charcoal leading-relaxed"
                     >
-                      {p}
-                    </p>
+                      <span className="mt-2 w-1.5 h-1.5 rounded-full bg-forest shrink-0" />
+                      <span>{item}</span>
+                    </li>
                   ))}
+                </ul>
+              </div>
+            )}
 
-                  {section.bullets && (
-                    <ul className="space-y-2.5 pt-1">
-                      {section.bullets.map((b) => (
-                        <li
-                          key={b}
-                          className="flex items-start gap-3 border border-rule bg-white px-4 py-3 text-sm text-charcoal leading-relaxed"
-                        >
-                          <span className="mt-0.5 w-5 h-5 rounded-full bg-[#F97316] text-white flex items-center justify-center text-[10px] font-bold shrink-0">
-                            ✓
-                          </span>
-                          <span>{b}</span>
-                        </li>
-                      ))}
-                    </ul>
+            {/* Dynamic Rich HTML Body */}
+            {article.bodyHtml && (
+              <div
+                className="space-y-4 text-[15.5px] leading-7 text-charcoal/90 [&_h2]:mt-8 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-forest [&_h3]:mt-6 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-forest [&_h4]:mt-4 [&_h4]:font-bold [&_h4]:text-forest [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2 [&_blockquote]:border-l-4 [&_blockquote]:border-bronze [&_blockquote]:bg-sand [&_blockquote]:p-4 [&_blockquote]:font-medium [&_a]:text-[#F97316] [&_a]:underline [&_img]:my-4 [&_img]:max-w-full [&_img]:border [&_img]:border-rule [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-rule [&_th]:bg-sand [&_th]:p-3 [&_th]:text-left [&_td]:border [&_td]:border-rule [&_td]:p-3"
+                dangerouslySetInnerHTML={{ __html: article.bodyHtml }}
+              />
+            )}
+
+            {/* Extra Sections if present without bodyHtml */}
+            {!article.bodyHtml &&
+              article.sections &&
+              article.sections.map((section, idx) => (
+                <section key={idx} className="space-y-4">
+                  {section.heading && (
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-forest">
+                      {section.heading}
+                    </h2>
                   )}
-
-                  {section.tip && (
+                  {section.paragraphs
+                    .split("\n\n")
+                    .filter(Boolean)
+                    .map((p, pIdx) => (
+                      <p
+                        key={pIdx}
+                        className="text-[15.5px] text-charcoal/90 leading-7"
+                      >
+                        {p}
+                      </p>
+                    ))}
+                  {section.takeaway && (
                     <div className="border-l-4 border-bronze bg-sand p-4 flex items-start gap-3">
                       <Lightbulb className="w-5 h-5 text-bronze shrink-0 mt-0.5" />
                       <p className="text-sm text-charcoal leading-relaxed font-medium">
-                        {section.tip}
+                        {section.takeaway}
                       </p>
                     </div>
                   )}
                 </section>
               ))}
-            </div>
 
             {/* Tags */}
-            <div className="pt-6 border-t border-rule flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-muted mr-1">
-                Tags:
-              </span>
-              {article.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-3 py-1 bg-white border border-rule text-xs font-medium text-charcoal"
-                >
-                  {tag}
+            {article.tags && article.tags.length > 0 && (
+              <div className="pt-6 border-t border-rule flex flex-wrap items-center gap-2">
+                <span className="text-xs font-semibold text-muted mr-1">
+                  Tags:
                 </span>
-              ))}
-            </div>
+                {article.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-3 py-1 bg-white border border-rule text-xs font-medium text-charcoal"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Bottom CTA Strip */}
+            {article.ctaStrip?.title && (
+              <div className="border border-rule bg-[#0F172A] text-white p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div>
+                  <h3 className="font-display text-xl font-bold text-white">
+                    {article.ctaStrip.title}
+                  </h3>
+                  {article.ctaStrip.description && (
+                    <p className="mt-1 text-sm text-gray-300">
+                      {article.ctaStrip.description}
+                    </p>
+                  )}
+                </div>
+                <Link
+                  href={article.ctaStrip.buttonLink || "/category/all"}
+                  className="rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white px-5 py-2.5 text-sm font-semibold shrink-0 transition-colors"
+                >
+                  {article.ctaStrip.buttonText || "Explore All Guides"} →
+                </Link>
+              </div>
+            )}
           </article>
 
           {/* Sidebar */}
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-8">
-            {/* Table of Contents */}
-            <div className="border border-rule bg-white p-5">
-              <h3 className="font-display text-base font-bold text-forest pb-3 mb-3 border-b border-rule">
-                In this article
-              </h3>
-              <ul className="space-y-2.5 text-sm">
-                {article.sections.map((section, idx) => (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      className="flex items-start gap-2.5 text-muted hover:text-forest transition-colors leading-snug"
-                    >
-                      <span className="font-display font-bold text-bronze">
-                        0{idx + 1}
-                      </span>
-                      <span>{section.heading}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Related Reads */}
             <div className="border border-rule bg-white p-5">
               <div className="flex items-center justify-between pb-3 mb-3 border-b border-rule">
                 <h3 className="font-display text-base font-bold text-forest">
@@ -266,7 +279,7 @@ export function BlogDetailClient({
                 {relatedArticles.map((rel) => (
                   <Link
                     key={rel.id}
-                    href={`/blog/${rel.slug}`}
+                    href={`/blog/${rel.id}`}
                     className="block py-3 first:pt-0 last:pb-0 group"
                   >
                     <span className="text-[10.5px] font-semibold uppercase tracking-wider text-bronze">
@@ -277,7 +290,7 @@ export function BlogDetailClient({
                     </h4>
                     <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
                       <span>
-                        {rel.date} · {rel.readTime}
+                        {rel.date} · {rel.time} min read
                       </span>
                       <ArrowRight className="w-3.5 h-3.5 text-forest" />
                     </div>

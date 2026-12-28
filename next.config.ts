@@ -1,9 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  images: {
+    unoptimized: true,
+  },
   experimental: {
     turbopackPluginRuntimeStrategy: "workerThreads",
   },
@@ -14,6 +14,16 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async rewrites() {
+    return {
+      afterFiles: [
+        {
+          source: "/uploads/:filename",
+          destination: "/api/uploads/:filename",
+        },
+      ],
+    };
   },
 };
 

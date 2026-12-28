@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { ChevronDown, Layers, Menu, Search, X, ArrowRight } from "lucide-react";
 import { ALL_ARTICLES, CATEGORIES } from "@/data/blogData";
+import type { CmsBlog, CmsCategory } from "@/lib/cms";
 
 export function BrandLogo({ dark = false }: { dark?: boolean }) {
   return (
@@ -14,40 +15,82 @@ export function BrandLogo({ dark = false }: { dark?: boolean }) {
         dark ? "text-ivory" : "text-forest"
       }`}
     >
-      <span
-        className={`grid size-9 place-items-center overflow-hidden sm:size-10 rounded-xl ${
-          dark
-            ? "bg-gradient-to-tr from-[#F97316] via-[#EC4899] to-[#6366F1] text-white"
-            : "bg-gradient-to-tr from-[#F97316] via-[#EC4899] to-[#6366F1] text-white"
-        }`}
-      >
+      <span className="grid size-9 place-items-center overflow-hidden sm:size-10 rounded-xl bg-gradient-to-tr from-[#F97316] via-[#EC4899] to-[#6366F1] text-white">
         <Layers className="w-5 h-5" />
       </span>
       <span className="font-display text-[19px] font-bold leading-none tracking-[-0.03em] sm:text-[23px]">
-        AI Tool{" "}
-        <span className="text-[#F97316]">Nest</span>
+        AI Tool <span className="text-[#F97316]">Nest</span>
         <span className="text-[15px] text-[#F97316]">.</span>
       </span>
     </Link>
   );
 }
 
-export function Navbar() {
+interface NavbarProps {
+  categories?: CmsCategory[];
+  blogs?: CmsBlog[];
+}
+
+export function Navbar({ categories, blogs }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [liveCategories, setLiveCategories] = useState<
+    { label: string; slug: string }[]
+  >(
+    categories?.map((c) => ({ label: c.label, slug: c.slug })) ||
+      CATEGORIES.map((c) => ({ label: c.label, slug: c.slug }))
+  );
+  const [liveBlogs, setLiveBlogs] = useState<
+    { id: string; title: string; intro: string; category: string }[]
+  >(
+    blogs?.map((b) => ({
+      id: b.id,
+      title: b.title,
+      intro: b.intro,
+      category: b.category,
+    })) ||
+      ALL_ARTICLES.map((a) => ({
+        id: a.slug,
+        title: a.title,
+        intro: a.excerpt,
+        category: a.category,
+      }))
+  );
+
+  useEffect(() => {
+    if (categories && blogs) return;
+    let active = true;
+    fetch("/api/admin/cms")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((cms) => {
+        if (!active || !cms) return;
+        if (Array.isArray(cms.categories) && cms.categories.length > 0) {
+          setLiveCategories(cms.categories);
+        }
+        if (Array.isArray(cms.blogs) && cms.blogs.length > 0) {
+          setLiveBlogs(cms.blogs);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [categories, blogs]);
 
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return ALL_ARTICLES.slice(0, 5);
-    return ALL_ARTICLES.filter(
-      (a) =>
-        a.title.toLowerCase().includes(q) ||
-        a.excerpt.toLowerCase().includes(q) ||
-        a.category.toLowerCase().includes(q)
-    );
-  }, [query]);
+    if (!q) return liveBlogs.slice(0, 6);
+    return liveBlogs
+      .filter(
+        (a) =>
+          a.title.toLowerCase().includes(q) ||
+          a.intro.toLowerCase().includes(q) ||
+          a.category.toLowerCase().includes(q)
+      )
+      .slice(0, 10);
+  }, [query, liveBlogs]);
 
   return (
     <>
@@ -90,8 +133,8 @@ export function Navbar() {
 
               {catOpen && (
                 <div className="absolute left-0 top-full pt-1 w-60 z-50">
-                  <div className="border border-rule bg-white shadow-lg py-2">
-                    {CATEGORIES.map((cat) => (
+                  <div className="border border-rule bg-white shadow-lg py-2 max-h-80 overflow-y-auto">
+                    {liveCategories.map((cat) => (
                       <Link
                         key={cat.slug}
                         href={`/category/${cat.slug}`}
@@ -186,7 +229,7 @@ export function Navbar() {
               Categories (All Articles)
             </Link>
             <div className="pl-3 space-y-1 border-l border-rule ml-1">
-              {CATEGORIES.map((cat) => (
+              {liveCategories.map((cat) => (
                 <Link
                   key={cat.slug}
                   href={`/category/${cat.slug}`}
@@ -247,7 +290,7 @@ export function Navbar() {
                   autoFocus
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search AI tools, prompts, RAG, DevOps guides..."
+                  placeholder="Search AI tools, prompts, guides..."
                   className="w-full bg-transparent text-sm text-charcoal placeholder:text-muted focus:outline-none"
                 />
               </div>
@@ -270,7 +313,7 @@ export function Navbar() {
                 searchResults.map((article) => (
                   <Link
                     key={article.id}
-                    href={`/blog/${article.slug}`}
+                    href={`/blog/${article.id}`}
                     onClick={() => setSearchOpen(false)}
                     className="flex items-center justify-between gap-3 p-3 bg-white border border-rule hover:border-forest transition-colors group"
                   >

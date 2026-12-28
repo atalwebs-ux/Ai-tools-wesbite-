@@ -7,13 +7,28 @@ export function getPool(): Pool {
 
   const dbUrl = process.env.DATABASE_URL;
   if (dbUrl && dbUrl.startsWith("mysql")) {
-    pool = mysql.createPool({
-      uri: dbUrl,
-      waitForConnections: true,
-      connectionLimit: 5,
-      connectTimeout: 8000,
-    });
-    return pool;
+    try {
+      const parsed = new URL(dbUrl);
+      pool = mysql.createPool({
+        host: parsed.hostname,
+        port: Number(parsed.port || 3306),
+        user: decodeURIComponent(parsed.username),
+        password: decodeURIComponent(parsed.password),
+        database: parsed.pathname.replace(/^\//, ""),
+        waitForConnections: true,
+        connectionLimit: 5,
+        connectTimeout: 8000,
+      });
+      return pool;
+    } catch {
+      pool = mysql.createPool({
+        uri: dbUrl,
+        waitForConnections: true,
+        connectionLimit: 5,
+        connectTimeout: 8000,
+      });
+      return pool;
+    }
   }
 
   const host = process.env.MYSQL_HOST;
