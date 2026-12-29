@@ -330,7 +330,12 @@ function decodeHtmlEntities(text: string): string {
 }
 
 function forceHttpsUrls(text: string): string {
-  return text.replace(/http:\/\/(www\.)?aitoolsnest\.com/gi, "https://aitoolsnest.com");
+  return text
+    .replace(/http:\/\/(www\.)?aitoolsnest\.com/gi, "https://aitoolsnest.com")
+    .replace(
+      /http:\/\/(?!(?:localhost|127\.0\.0\.1|www\.w3\.org)\b)/gi,
+      "https://"
+    );
 }
 
 function cleanWpHtml(raw: string): string {
