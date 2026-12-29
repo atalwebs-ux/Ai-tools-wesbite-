@@ -31,6 +31,8 @@ export function CmsBlogThumbnail({
       <img
         src={image}
         alt={alt}
+        width={1200}
+        height={630}
         className="w-full h-full object-cover"
         loading="lazy"
       />

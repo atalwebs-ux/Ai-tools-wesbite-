@@ -1919,7 +1919,9 @@ export default function AdminClient({
                         <img
                           src={blogForm.seo?.ogImage || blogForm.image}
                           alt=""
-                          className="h-[110px] w-full object-cover"
+                          width={1200}
+                          height={630}
+                          className="aspect-[1200/630] w-full object-cover"
                         />
                       )}
                       <div className="p-3">
