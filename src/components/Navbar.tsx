@@ -94,7 +94,7 @@ export function Navbar({ categories, blogs }: NavbarProps) {
 
   return (
     <>
-      <header className="relative z-30 border-b border-rule bg-ivory">
+      <header className="sticky top-0 z-40 border-b border-rule bg-ivory/95 backdrop-blur-md">
         <div className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 flex min-h-[77px] items-center justify-between gap-2 sm:gap-4 xl:gap-7">
           <BrandLogo />
 
