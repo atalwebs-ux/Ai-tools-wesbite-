@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | AI Tool Nest",
-  description: "Privacy Policy for AI Tool Nest (AIToolNest.com).",
+  description: "Privacy Policy for AI Tool Nest (aitoolsnest.com).",
 };
 
 export default function PrivacyPolicyPage() {
@@ -29,7 +29,7 @@ export default function PrivacyPolicyPage() {
 
         <section className="mx-auto w-full max-w-[900px] px-5 sm:px-8 py-12 space-y-6 text-[15px] text-charcoal/90 leading-7">
           <p>
-            At <strong>AI Tool Nest</strong> (AIToolNest.com), we respect your
+            At <strong>AI Tool Nest</strong> (aitoolsnest.com), we respect your
             privacy and are committed to protecting any personal information you
             choose to share with us.
           </p>
@@ -56,10 +56,10 @@ export default function PrivacyPolicyPage() {
           <p>
             If you have questions about this Privacy Policy, email us at{" "}
             <a
-              href="mailto:info@aitoolnest.com"
+              href="mailto:info@aitoolsnest.com"
               className="text-forest font-semibold underline"
             >
-              info@aitoolnest.com
+              info@aitoolsnest.com
             </a>
             .
           </p>

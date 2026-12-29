@@ -426,7 +426,7 @@ export default function AdminClient({
     titleTemplate: "%s | AI Tool Nest",
     defaultTitle: "AI Tool Nest | AI Tools, Guides, Comparisons & Workflows",
     defaultDescription: "",
-    baseUrl: "https://aitoolnest.com",
+    baseUrl: "https://aitoolsnest.com",
     defaultOgImage: "",
     twitterHandle: "@aitoolnest",
     robotsDirective: "index, follow",
@@ -1899,7 +1899,7 @@ export default function AdminClient({
                       Real-Time Google Search Result Preview
                     </p>
                     <p className="mt-2 text-xs text-emerald-800">
-                      aitoolnest.com › blog › {previewSlug}
+                      aitoolsnest.com › blog › {previewSlug}
                     </p>
                     <p className="mt-1 text-lg font-medium text-[#1a0dab]">
                       {blogForm.seo?.seoTitle ||
@@ -1924,7 +1924,7 @@ export default function AdminClient({
                       )}
                       <div className="p-3">
                         <p className="text-[11px] uppercase text-muted">
-                          aitoolnest.com
+                          aitoolsnest.com
                         </p>
                         <p className="font-semibold text-forest">
                           {blogForm.seo?.ogTitle ||

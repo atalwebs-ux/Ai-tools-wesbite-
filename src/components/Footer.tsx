@@ -55,7 +55,7 @@ export function Footer() {
         </div>
 
         <div className="mt-8 pt-6 border-t border-ivory/15 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ivory/70">
-          <p>© 2026 AIToolNest.com</p>
+          <p>© 2026 aitoolsnest.com</p>
           <p>Independent AI Tool Reviews, Guides &amp; Workflows</p>
         </div>
       </div>

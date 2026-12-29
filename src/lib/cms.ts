@@ -134,7 +134,7 @@ const defaultPages: PageSeoConfig[] = [
       "Discover practical AI tools, step-by-step tutorials, honest comparisons, and smart automation workflows for builders, teams, and creators.",
     keywords:
       "ai tools, ai image generator, ai writing tools, ai agents, prompt engineering",
-    canonicalUrl: "https://aitoolnest.com/",
+    canonicalUrl: "https://aitoolsnest.com/",
     noIndex: false,
     schemaType: "WebSite",
     customSchema: JSON.stringify(
@@ -142,7 +142,7 @@ const defaultPages: PageSeoConfig[] = [
         "@context": "https://schema.org",
         "@type": "WebSite",
         name: "AI Tool Nest",
-        url: "https://aitoolnest.com",
+        url: "https://aitoolsnest.com",
         description:
           "Practical AI tools, step-by-step tutorials, comparisons, and workflow guides.",
       },
@@ -157,7 +157,7 @@ const defaultPages: PageSeoConfig[] = [
     description:
       "AI Tool Nest is an independent editorial platform helping builders, teams, and everyday creators explore AI tools without the hype.",
     keywords: "about ai tool nest, ai tools editorial team",
-    canonicalUrl: "https://aitoolnest.com/about",
+    canonicalUrl: "https://aitoolsnest.com/about",
     noIndex: false,
     schemaType: "AboutPage",
     customSchema: JSON.stringify(
@@ -165,7 +165,7 @@ const defaultPages: PageSeoConfig[] = [
         "@context": "https://schema.org",
         "@type": "AboutPage",
         name: "About AI Tool Nest",
-        url: "https://aitoolnest.com/about",
+        url: "https://aitoolsnest.com/about",
       },
       null,
       2
@@ -178,7 +178,7 @@ const defaultPages: PageSeoConfig[] = [
     description:
       "Get in touch with the AI Tool Nest editorial team for tool submissions or inquiries.",
     keywords: "contact ai tool nest, submit ai tool",
-    canonicalUrl: "https://aitoolnest.com/contact",
+    canonicalUrl: "https://aitoolsnest.com/contact",
     noIndex: false,
     schemaType: "ContactPage",
     customSchema: JSON.stringify(
@@ -186,7 +186,7 @@ const defaultPages: PageSeoConfig[] = [
         "@context": "https://schema.org",
         "@type": "ContactPage",
         name: "Contact AI Tool Nest",
-        url: "https://aitoolnest.com/contact",
+        url: "https://aitoolsnest.com/contact",
       },
       null,
       2
@@ -199,7 +199,7 @@ const defaultPages: PageSeoConfig[] = [
     description:
       "Read how AI Tool Nest handles visitor information, cookies, and privacy.",
     keywords: "privacy policy, ai tool nest privacy",
-    canonicalUrl: "https://aitoolnest.com/privacy-policy",
+    canonicalUrl: "https://aitoolsnest.com/privacy-policy",
     noIndex: false,
     schemaType: "WebPage",
     customSchema: JSON.stringify(
@@ -207,7 +207,7 @@ const defaultPages: PageSeoConfig[] = [
         "@context": "https://schema.org",
         "@type": "WebPage",
         name: "Privacy Policy | AI Tool Nest",
-        url: "https://aitoolnest.com/privacy-policy",
+        url: "https://aitoolsnest.com/privacy-policy",
       },
       null,
       2
@@ -220,7 +220,7 @@ const defaultPages: PageSeoConfig[] = [
     description:
       "Review the Terms & Conditions for using AI Tool Nest guides and tutorials.",
     keywords: "terms and conditions, ai tool nest terms",
-    canonicalUrl: "https://aitoolnest.com/terms",
+    canonicalUrl: "https://aitoolsnest.com/terms",
     noIndex: false,
     schemaType: "WebPage",
     customSchema: JSON.stringify(
@@ -228,7 +228,7 @@ const defaultPages: PageSeoConfig[] = [
         "@context": "https://schema.org",
         "@type": "WebPage",
         name: "Terms & Conditions | AI Tool Nest",
-        url: "https://aitoolnest.com/terms",
+        url: "https://aitoolsnest.com/terms",
       },
       null,
       2
@@ -242,7 +242,7 @@ const defaultGlobalSeo: GlobalSeoConfig = {
   defaultTitle: "AI Tool Nest | AI Tools, Guides, Comparisons & Workflows",
   defaultDescription:
     "Discover practical AI tools, step-by-step tutorials, honest comparisons, and smart automation workflows.",
-  baseUrl: "https://aitoolnest.com",
+  baseUrl: "https://aitoolsnest.com",
   defaultOgImage: "",
   twitterHandle: "@aitoolnest",
   robotsDirective: "index, follow",
@@ -295,7 +295,7 @@ function buildDefaultData(): CmsData {
         seoTitle: `${a.title} | AI Tool Nest`,
         seoDescription: a.excerpt,
         seoKeywords: a.tags.join(", ").toLowerCase(),
-        canonicalUrl: `https://aitoolnest.com/blog/${a.slug}`,
+        canonicalUrl: `https://aitoolsnest.com/blog/${a.slug}`,
         ogTitle: a.title,
         ogDescription: a.excerpt,
         robots: "index, follow",
@@ -470,7 +470,7 @@ async function importFromWordPressTables(): Promise<CmsData | null> {
           meta.rank_math_description || excerpt
         ),
         seoKeywords: meta.rank_math_focus_keyword || category.toLowerCase(),
-        canonicalUrl: `https://aitoolnest.com/blog/${slug}`,
+        canonicalUrl: `https://aitoolsnest.com/blog/${slug}`,
         ogTitle: decodeHtmlEntities(meta.rank_math_title || title),
         ogDescription: decodeHtmlEntities(
           meta.rank_math_description || excerpt
@@ -633,7 +633,7 @@ export function buildBlogSchemas(blog: CmsBlog): Record<string, unknown>[] {
             "@type": "ListItem",
             position: 1,
             name: "Home",
-            item: "https://aitoolnest.com/",
+            item: "https://aitoolsnest.com/",
           },
           { "@type": "ListItem", position: 2, name: blog.category },
           { "@type": "ListItem", position: 3, name: blog.title },
@@ -666,7 +666,7 @@ export function buildBlogSchemas(blog: CmsBlog): Record<string, unknown>[] {
       mainEntityOfPage: {
         "@type": "WebPage",
         "@id":
-          blog.seo?.canonicalUrl || `https://aitoolnest.com/blog/${blog.id}`,
+          blog.seo?.canonicalUrl || `https://aitoolsnest.com/blog/${blog.id}`,
       },
     };
   });

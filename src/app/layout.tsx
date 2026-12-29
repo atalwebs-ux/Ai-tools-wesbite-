@@ -15,6 +15,7 @@ const playfair = Playfair_Display({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://aitoolsnest.com"),
   title: "AI Tool Nest | AI Tools, Guides, Comparisons & Workflows",
   description:
     "Discover practical AI tools, step-by-step tutorials, honest comparisons, and smart automation workflows for builders, teams, and creators.",

@@ -42,7 +42,7 @@ export default function ContactPage() {
               <div className="space-y-3 text-sm text-charcoal">
                 <p className="flex items-center gap-3">
                   <Mail className="w-4 h-4 text-bronze shrink-0" />
-                  <span>info@aitoolnest.com</span>
+                  <span>info@aitoolsnest.com</span>
                 </p>
                 <p className="flex items-center gap-3">
                   <Clock className="w-4 h-4 text-bronze shrink-0" />

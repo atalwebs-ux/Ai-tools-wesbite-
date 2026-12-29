@@ -11,7 +11,7 @@ function parseDate(value?: string): Date {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const cms = await readCmsDataAsync();
-  const baseUrl = (cms.globalSeo?.baseUrl || "https://aitoolnest.com").replace(
+  const baseUrl = (cms.globalSeo?.baseUrl || "https://aitoolsnest.com").replace(
     /\/+$/,
     ""
   );

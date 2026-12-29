@@ -4,7 +4,7 @@ import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions | AI Tool Nest",
-  description: "Terms and Conditions for using AI Tool Nest (AIToolNest.com).",
+  description: "Terms and Conditions for using AI Tool Nest (aitoolsnest.com).",
 };
 
 export default function TermsPage() {
@@ -29,7 +29,7 @@ export default function TermsPage() {
 
         <section className="mx-auto w-full max-w-[900px] px-5 sm:px-8 py-12 space-y-6 text-[15px] text-charcoal/90 leading-7">
           <p>
-            By accessing <strong>AI Tool Nest</strong> (AIToolNest.com), you
+            By accessing <strong>AI Tool Nest</strong> (aitoolsnest.com), you
             agree to comply with these Terms and Conditions.
           </p>
           <h2 className="font-display text-2xl font-bold text-forest pt-2">
@@ -46,7 +46,7 @@ export default function TermsPage() {
           </h2>
           <p>
             Original text, diagrams, and branding published on AI Tool Nest
-            belong to AIToolNest.com and may not be republished in bulk without
+            belong to aitoolsnest.com and may not be republished in bulk without
             prior written permission.
           </p>
           <h2 className="font-display text-2xl font-bold text-forest pt-2">
