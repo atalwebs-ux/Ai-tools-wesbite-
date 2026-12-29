@@ -4,13 +4,13 @@ import { readCmsDataAsync, slugify } from "@/lib/cms";
 export const dynamic = "force-dynamic";
 
 interface LegacyBlogPostPageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ category: string }>;
 }
 
 export default async function LegacyBlogPostPage({
   params,
 }: LegacyBlogPostPageProps) {
-  const { slug } = await params;
+  const { category: slug } = await params;
   const cms = await readCmsDataAsync();
   const article = cms.blogs.find((b) => b.id === slug);
 
