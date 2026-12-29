@@ -329,11 +329,17 @@ function decodeHtmlEntities(text: string): string {
     .trim();
 }
 
+function forceHttpsUrls(text: string): string {
+  return text.replace(/http:\/\/(www\.)?aitoolsnest\.com/gi, "https://aitoolsnest.com");
+}
+
 function cleanWpHtml(raw: string): string {
-  return raw
-    .replace(/<!--\s*\/?wp:[^>]*-->/g, "")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return forceHttpsUrls(
+    raw
+      .replace(/<!--\s*\/?wp:[^>]*-->/g, "")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim()
+  );
 }
 
 function stripTags(html: string): string {
@@ -494,6 +500,36 @@ async function importFromWordPressTables(): Promise<CmsData | null> {
   };
 }
 
+function normalizeCmsHttps(data: CmsData): CmsData {
+  return {
+    ...data,
+    blogs: data.blogs.map((b) => ({
+      ...b,
+      image: forceHttpsUrls(b.image || ""),
+      bodyHtml: b.bodyHtml ? forceHttpsUrls(b.bodyHtml) : b.bodyHtml,
+      ctaStrip: b.ctaStrip
+        ? {
+            ...b.ctaStrip,
+            buttonLink: b.ctaStrip.buttonLink
+              ? forceHttpsUrls(b.ctaStrip.buttonLink)
+              : b.ctaStrip.buttonLink,
+          }
+        : b.ctaStrip,
+      seo: b.seo
+        ? {
+            ...b.seo,
+            canonicalUrl: b.seo.canonicalUrl
+              ? forceHttpsUrls(b.seo.canonicalUrl)
+              : b.seo.canonicalUrl,
+            ogImage: b.seo.ogImage
+              ? forceHttpsUrls(b.seo.ogImage)
+              : b.seo.ogImage,
+          }
+        : b.seo,
+    })),
+  };
+}
+
 export async function readCmsDataAsync(): Promise<CmsData> {
   try {
     const pool = getPool();
@@ -506,14 +542,14 @@ export async function readCmsDataAsync(): Promise<CmsData> {
     if (rows.length > 0 && rows[0].payload) {
       const parsed = JSON.parse(String(rows[0].payload)) as Partial<CmsData>;
       const defaults = buildDefaultData();
-      return {
+      return normalizeCmsHttps({
         blogs: Array.isArray(parsed.blogs) ? parsed.blogs : defaults.blogs,
         categories: Array.isArray(parsed.categories)
           ? parsed.categories
           : defaults.categories,
         pages: Array.isArray(parsed.pages) ? parsed.pages : defaults.pages,
         globalSeo: parsed.globalSeo ?? defaults.globalSeo,
-      };
+      });
     }
 
     // Check if shr_cms_store already has data (non-destructive)
