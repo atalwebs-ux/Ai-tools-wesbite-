@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
-import { ChevronDown, Layers, Menu, Search, X, ArrowRight } from "lucide-react";
+import { ChevronDown, Menu, Search, X, ArrowRight } from "lucide-react";
 import { ALL_ARTICLES, CATEGORIES } from "@/data/blogData";
 import type { CmsBlog, CmsCategory } from "@/lib/cms";
 import { getBlogPath } from "@/lib/blogUrl";
@@ -16,8 +16,16 @@ export function BrandLogo({ dark = false }: { dark?: boolean }) {
         dark ? "text-ivory" : "text-forest"
       }`}
     >
-      <span className="grid size-9 place-items-center overflow-hidden sm:size-10 rounded-xl bg-gradient-to-tr from-[#F97316] via-[#EC4899] to-[#6366F1] text-white">
-        <Layers className="w-5 h-5" />
+      <span
+        className={`grid size-10 place-items-center overflow-hidden sm:size-11 rounded-xl ${
+          dark ? "bg-white/95 p-0.5" : "bg-white p-0.5 shadow-sm ring-1 ring-black/5"
+        }`}
+      >
+        <img
+          src="/ai-nest-logo.png"
+          alt="AI Tool Nest Logo"
+          className="h-full w-full object-contain"
+        />
       </span>
       <span className="font-display text-[19px] font-bold leading-none tracking-[-0.03em] sm:text-[23px]">
         AI Tool <span className="text-[#F97316]">Nest</span>

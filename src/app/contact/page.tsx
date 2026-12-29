@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Mail, MapPin, Clock, CheckCircle2 } from "lucide-react";
+import { MapPin, Clock, CheckCircle2 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
@@ -40,10 +40,6 @@ export default function ContactPage() {
                 Editorial &amp; Support
               </h2>
               <div className="space-y-3 text-sm text-charcoal">
-                <p className="flex items-center gap-3">
-                  <Mail className="w-4 h-4 text-bronze shrink-0" />
-                  <span>info@aitoolsnest.com</span>
-                </p>
                 <p className="flex items-center gap-3">
                   <Clock className="w-4 h-4 text-bronze shrink-0" />
                   <span>Mon–Fri: 9:00am – 6:00pm EST</span>

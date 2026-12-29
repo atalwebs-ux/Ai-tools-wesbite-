@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
@@ -54,13 +55,11 @@ export default function PrivacyPolicyPage() {
             3. Contact
           </h2>
           <p>
-            If you have questions about this Privacy Policy, email us at{" "}
-            <a
-              href="mailto:info@aitoolsnest.com"
-              className="text-forest font-semibold underline"
-            >
-              info@aitoolsnest.com
-            </a>
+            If you have questions about this Privacy Policy, please reach out
+            via our{" "}
+            <Link href="/contact" className="text-forest font-semibold underline">
+              Contact page
+            </Link>
             .
           </p>
         </section>
