@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, Search, X, ArrowRight } from "lucide-react";
 import { ALL_ARTICLES, CATEGORIES } from "@/data/blogData";
 import type { CmsBlog, CmsCategory } from "@/lib/cms";
@@ -41,10 +42,26 @@ interface NavbarProps {
 }
 
 export function Navbar({ categories, blogs }: NavbarProps) {
+  const pathname = usePathname() || "/";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [catOpen, setCatOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+
+  const isHome = pathname === "/";
+  const isCategories =
+    pathname.startsWith("/category") || pathname.startsWith("/blog");
+  const isAbout = pathname === "/about";
+  const isContact = pathname === "/contact";
+  const isPrivacy = pathname === "/privacy-policy";
+  const isTerms = pathname === "/terms";
+
+  const navLinkClass = (active: boolean) =>
+    `inline-flex min-h-11 items-center whitespace-nowrap text-sm transition-colors hover:underline hover:underline-offset-4 ${
+      active
+        ? "font-semibold text-[#F97316] underline underline-offset-4"
+        : "font-medium text-charcoal hover:text-forest"
+    }`;
   const [liveCategories, setLiveCategories] = useState<
     { label: string; slug: string }[]
   >(
@@ -69,9 +86,27 @@ export function Navbar({ categories, blogs }: NavbarProps) {
   );
 
   useEffect(() => {
+    if (categories) {
+      setLiveCategories(
+        categories.map((c) => ({ label: c.label, slug: c.slug }))
+      );
+    }
+    if (blogs) {
+      setLiveBlogs(
+        blogs.map((b) => ({
+          id: b.id,
+          title: b.title,
+          intro: b.intro,
+          category: b.category,
+        }))
+      );
+    }
+  }, [categories, blogs]);
+
+  useEffect(() => {
     if (categories && blogs) return;
     let active = true;
-    fetch("/api/admin/cms")
+    fetch("/api/admin/cms", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((cms) => {
         if (!active || !cms) return;
@@ -112,10 +147,7 @@ export function Navbar({ categories, blogs }: NavbarProps) {
             aria-label="Main navigation"
             className="hidden min-[1160px]:flex items-center gap-4 xl:gap-6"
           >
-            <Link
-              href="/"
-              className="inline-flex min-h-11 items-center text-sm font-semibold text-[#F97316] hover:underline hover:underline-offset-4"
-            >
+            <Link href="/" className={navLinkClass(isHome)}>
               Home
             </Link>
 
@@ -130,7 +162,7 @@ export function Navbar({ categories, blogs }: NavbarProps) {
                 aria-expanded={catOpen}
                 aria-haspopup="true"
                 onClick={() => setCatOpen((prev) => !prev)}
-                className="inline-flex min-h-11 items-center gap-1 whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4 cursor-pointer"
+                className={`${navLinkClass(isCategories)} gap-1 cursor-pointer`}
               >
                 Categories
                 <ChevronDown
@@ -148,7 +180,11 @@ export function Navbar({ categories, blogs }: NavbarProps) {
                         key={cat.slug}
                         href={`/category/${cat.slug}`}
                         onClick={() => setCatOpen(false)}
-                        className="block px-4 py-2.5 text-sm font-medium text-charcoal hover:bg-sand hover:text-forest transition-colors"
+                        className={`block px-4 py-2.5 text-sm transition-colors ${
+                          pathname === `/category/${cat.slug}`
+                            ? "bg-sand font-semibold text-[#F97316]"
+                            : "font-medium text-charcoal hover:bg-sand hover:text-forest"
+                        }`}
                       >
                         {cat.label}
                       </Link>
@@ -157,7 +193,11 @@ export function Navbar({ categories, blogs }: NavbarProps) {
                     <Link
                       href="/category/all"
                       onClick={() => setCatOpen(false)}
-                      className="block px-4 py-2.5 text-sm font-semibold text-forest hover:bg-sand transition-colors"
+                      className={`block px-4 py-2.5 text-sm transition-colors ${
+                        pathname === "/category/all"
+                          ? "bg-sand font-semibold text-[#F97316]"
+                          : "font-semibold text-forest hover:bg-sand"
+                      }`}
                     >
                       All Articles
                     </Link>
@@ -166,28 +206,16 @@ export function Navbar({ categories, blogs }: NavbarProps) {
               )}
             </div>
 
-            <Link
-              href="/about"
-              className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
-            >
+            <Link href="/about" className={navLinkClass(isAbout)}>
               About
             </Link>
-            <Link
-              href="/contact"
-              className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
-            >
+            <Link href="/contact" className={navLinkClass(isContact)}>
               Contact
             </Link>
-            <Link
-              href="/privacy-policy"
-              className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
-            >
+            <Link href="/privacy-policy" className={navLinkClass(isPrivacy)}>
               Privacy Policy
             </Link>
-            <Link
-              href="/terms"
-              className="inline-flex min-h-11 items-center whitespace-nowrap text-sm font-medium text-charcoal hover:text-forest hover:underline hover:underline-offset-4"
-            >
+            <Link href="/terms" className={navLinkClass(isTerms)}>
               Terms &amp; Conditions
             </Link>
           </nav>
@@ -226,14 +254,18 @@ export function Navbar({ categories, blogs }: NavbarProps) {
             <Link
               href="/"
               onClick={() => setMobileOpen(false)}
-              className="block py-2.5 font-semibold text-forest"
+              className={`block py-2.5 ${
+                isHome ? "font-semibold text-[#F97316]" : "font-medium text-charcoal hover:text-forest"
+              }`}
             >
               Home
             </Link>
             <Link
               href="/category/all"
               onClick={() => setMobileOpen(false)}
-              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+              className={`block py-2.5 ${
+                isCategories ? "font-semibold text-[#F97316]" : "font-medium text-charcoal hover:text-forest"
+              }`}
             >
               Categories (All Articles)
             </Link>
@@ -243,7 +275,11 @@ export function Navbar({ categories, blogs }: NavbarProps) {
                   key={cat.slug}
                   href={`/category/${cat.slug}`}
                   onClick={() => setMobileOpen(false)}
-                  className="block py-1.5 text-xs text-muted hover:text-forest"
+                  className={`block py-1.5 text-xs ${
+                    pathname === `/category/${cat.slug}`
+                      ? "font-semibold text-[#F97316]"
+                      : "text-muted hover:text-forest"
+                  }`}
                 >
                   {cat.label}
                 </Link>
@@ -252,28 +288,36 @@ export function Navbar({ categories, blogs }: NavbarProps) {
             <Link
               href="/about"
               onClick={() => setMobileOpen(false)}
-              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+              className={`block py-2.5 ${
+                isAbout ? "font-semibold text-[#F97316]" : "font-medium text-charcoal hover:text-forest"
+              }`}
             >
               About
             </Link>
             <Link
               href="/contact"
               onClick={() => setMobileOpen(false)}
-              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+              className={`block py-2.5 ${
+                isContact ? "font-semibold text-[#F97316]" : "font-medium text-charcoal hover:text-forest"
+              }`}
             >
               Contact
             </Link>
             <Link
               href="/privacy-policy"
               onClick={() => setMobileOpen(false)}
-              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+              className={`block py-2.5 ${
+                isPrivacy ? "font-semibold text-[#F97316]" : "font-medium text-charcoal hover:text-forest"
+              }`}
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms"
               onClick={() => setMobileOpen(false)}
-              className="block py-2.5 font-medium text-charcoal hover:text-forest"
+              className={`block py-2.5 ${
+                isTerms ? "font-semibold text-[#F97316]" : "font-medium text-charcoal hover:text-forest"
+              }`}
             >
               Terms &amp; Conditions
             </Link>

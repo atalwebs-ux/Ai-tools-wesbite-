@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { verifyAdminSession } from "@/lib/auth";
 import { readCmsDataAsync, writeCmsDataAsync, type CmsData } from "@/lib/cms";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   const data = await readCmsDataAsync();
   return NextResponse.json(data);

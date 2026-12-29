@@ -67,11 +67,20 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
     .sort((a, b) => (b.reads || 0) - (a.reads || 0))
     .slice(0, 5);
 
-  const teamGroups = categories.slice(0, 4).map((cat, idx) => {
+  const teamGroups = categories.map((cat, idx) => {
     const matching = blogs.filter(
       (b) => b.category.toLowerCase() === cat.label.toLowerCase()
     );
-    const groupArticles = (matching.length >= 2 ? matching : blogs.slice(idx * 2)).slice(0, 2);
+    const fallbackPool = blogs.slice((idx * 2) % Math.max(blogs.length, 1));
+    const groupArticles = (
+      matching.length >= 2
+        ? matching
+        : matching.length > 0
+          ? matching
+          : fallbackPool.length > 0
+            ? fallbackPool
+            : blogs
+    ).slice(0, 2);
     const fallbackArticle = groupArticles[0] || blogs[0];
     return {
       name: cat.label,
