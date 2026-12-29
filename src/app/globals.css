@@ -40,3 +40,20 @@ body {
     transform: translateY(-6px);
   }
 }
+
+@keyframes catMarquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-cat-marquee {
+  animation: catMarquee 26s linear infinite;
+}
+
+.animate-cat-marquee:hover {
+  animation-play-state: paused;
+}

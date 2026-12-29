@@ -117,7 +117,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
         </div>
       </section>
 
-      {/* FOLD 2: Popular Categories */}
+      {/* FOLD 2: Popular Categories (Auto-Sliding Marquee) */}
       <section
         id="categories"
         className="mx-auto w-full max-w-[1280px] px-5 sm:px-8 lg:px-12 scroll-mt-6 py-14 sm:py-16"
@@ -131,21 +131,26 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
           </h2>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {categories.slice(0, 6).map((cat) => (
-            <Link
-              key={cat.slug}
-              href={`/category/${cat.slug}`}
-              className="group rounded-xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center hover:border-orange-400 hover:shadow-sm transition-all"
-            >
-              <span className="w-11 h-11 rounded-full bg-orange-50 text-[#F97316] flex items-center justify-center group-hover:bg-[#F97316] group-hover:text-white transition-colors">
-                <CategoryIcon icon={cat.icon} />
-              </span>
-              <span className="mt-3 font-display text-sm font-bold text-gray-900 group-hover:text-[#F97316] leading-snug">
-                {cat.label}
-              </span>
-            </Link>
-          ))}
+        <div className="relative overflow-hidden py-1">
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 z-10 bg-gradient-to-r from-ivory to-transparent" />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-16 z-10 bg-gradient-to-l from-ivory to-transparent" />
+
+          <div className="flex w-max gap-4 animate-cat-marquee">
+            {[...categories, ...categories].map((cat, idx) => (
+              <Link
+                key={`${cat.slug}-${idx}`}
+                href={`/category/${cat.slug}`}
+                className="group w-[180px] sm:w-[200px] shrink-0 rounded-xl border border-gray-200 bg-white p-5 flex flex-col items-center text-center hover:border-orange-400 hover:shadow-sm transition-all"
+              >
+                <span className="w-11 h-11 rounded-full bg-orange-50 text-[#F97316] flex items-center justify-center group-hover:bg-[#F97316] group-hover:text-white transition-colors">
+                  <CategoryIcon icon={cat.icon} />
+                </span>
+                <span className="mt-3 font-display text-sm font-bold text-gray-900 group-hover:text-[#F97316] leading-snug">
+                  {cat.label}
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
