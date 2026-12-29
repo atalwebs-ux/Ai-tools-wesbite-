@@ -732,3 +732,84 @@ export function buildBlogSchemas(blog: CmsBlog): Record<string, unknown>[] {
   }
   return list;
 }
+
+export function buildPageSchemas(
+  page: PageSeoConfig | undefined
+): Record<string, unknown>[] {
+  if (!page) return [];
+  const list: Record<string, unknown>[] = [];
+  const parsedTypes = new Set<string>();
+
+  if (page.customSchema?.trim()) {
+    try {
+      const parsed = JSON.parse(page.customSchema) as Record<string, unknown>;
+      list.push(parsed);
+      if (typeof parsed["@type"] === "string") {
+        parsedTypes.add(parsed["@type"]);
+      }
+    } catch {
+      // ignore invalid JSON
+    }
+  }
+
+  const types = page.schemaTypes?.length
+    ? page.schemaTypes
+    : page.schemaType
+      ? [page.schemaType]
+      : [];
+
+  for (const t of types) {
+    if (!t || parsedTypes.has(t)) continue;
+    if (t === "Organization") {
+      list.push({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "AI Tool Nest",
+        url: "https://aitoolsnest.com",
+        logo: "https://aitoolsnest.com/ai-nest-logo.png",
+      });
+    } else if (t === "BreadcrumbList") {
+      list.push({
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: "https://aitoolsnest.com/",
+          },
+          ...(page.path !== "/"
+            ? [
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: page.label,
+                  item: page.canonicalUrl || `https://aitoolsnest.com${page.path}`,
+                },
+              ]
+            : []),
+        ],
+      });
+    } else {
+      list.push({
+        "@context": "https://schema.org",
+        "@type": t,
+        name: page.title,
+        description: page.description,
+        url: page.canonicalUrl || `https://aitoolsnest.com${page.path}`,
+      });
+    }
+  }
+
+  for (const extra of page.extraSchemas || []) {
+    if (!extra.trim()) continue;
+    try {
+      list.push(JSON.parse(extra) as Record<string, unknown>);
+    } catch {
+      // ignore invalid JSON
+    }
+  }
+
+  return list;
+}

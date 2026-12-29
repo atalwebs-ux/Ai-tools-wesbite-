@@ -2,16 +2,38 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { buildPageSchemas, readCmsDataAsync } from "@/lib/cms";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | AI Tool Nest",
-  description: "Privacy Policy for AI Tool Nest (aitoolsnest.com).",
-};
+export const dynamic = "force-dynamic";
 
-export default function PrivacyPolicyPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const cms = await readCmsDataAsync();
+  const seo = cms.pages.find((p) => p.path === "/privacy-policy");
+  return {
+    title: seo?.title || "Privacy Policy | AI Tool Nest",
+    description:
+      seo?.description || "Privacy Policy for AI Tool Nest (aitoolsnest.com).",
+    keywords: seo?.keywords,
+    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    alternates: { canonical: seo?.canonicalUrl || "/privacy-policy" },
+  };
+}
+
+export default async function PrivacyPolicyPage() {
+  const cms = await readCmsDataAsync();
+  const seo = cms.pages.find((p) => p.path === "/privacy-policy");
+  const schemas = buildPageSchemas(seo);
+
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
-      <Navbar />
+      {schemas.map((schema, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <Navbar categories={cms.categories} blogs={cms.blogs} />
 
       <main className="flex-1">
         <section className="border-b border-rule bg-sand py-12">

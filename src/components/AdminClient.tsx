@@ -34,6 +34,197 @@ const blogSchemaOptions = [
   "BreadcrumbList",
 ] as const;
 
+const SCHEMA_TEMPLATES: { label: string; json: string }[] = [
+  {
+    label: "FAQPage",
+    json: JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: [
+          {
+            "@type": "Question",
+            name: "Sample question?",
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: "Sample answer text.",
+            },
+          },
+        ],
+      },
+      null,
+      2
+    ),
+  },
+  {
+    label: "HowTo",
+    json: JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        name: "How to use this AI tool",
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Step 1",
+            text: "Describe step 1.",
+          },
+        ],
+      },
+      null,
+      2
+    ),
+  },
+  {
+    label: "SoftwareApplication",
+    json: JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        name: "AI Tool Name",
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Web",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD",
+        },
+      },
+      null,
+      2
+    ),
+  },
+  {
+    label: "Organization",
+    json: JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        name: "AI Tool Nest",
+        url: "https://aitoolsnest.com",
+        logo: "https://aitoolsnest.com/ai-nest-logo.png",
+      },
+      null,
+      2
+    ),
+  },
+  {
+    label: "Custom JSON-LD",
+    json: JSON.stringify(
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name: "",
+      },
+      null,
+      2
+    ),
+  },
+];
+
+function isValidJson(raw: string): boolean {
+  if (!raw.trim()) return true;
+  try {
+    JSON.parse(raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function MultiSchemaEditor({
+  schemas,
+  onChange,
+  title = "Additional JSON-LD Schemas (Multiple)",
+}: {
+  schemas: string[];
+  onChange: (next: string[]) => void;
+  title?: string;
+}) {
+  return (
+    <div className="space-y-3 border border-rule bg-[#faf9f6] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <label className="block text-xs font-semibold uppercase text-forest">
+            {title} ({schemas.length})
+          </label>
+          <p className="text-[11px] text-muted">
+            Add as many extra JSON-LD blocks as needed (FAQPage, HowTo,
+            SoftwareApplication, Organization, etc.).
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {SCHEMA_TEMPLATES.map((tpl) => (
+            <button
+              key={tpl.label}
+              type="button"
+              onClick={() => onChange([...schemas, tpl.json])}
+              className="border border-rule bg-white px-2.5 py-1 text-[11px] font-semibold text-forest hover:border-[#F97316] hover:text-[#F97316] cursor-pointer"
+            >
+              + {tpl.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {schemas.length === 0 ? (
+        <p className="text-xs italic text-muted">
+          No extra schemas added yet. Click any &ldquo;+ Schema&rdquo; button
+          above to add one.
+        </p>
+      ) : (
+        <div className="space-y-3">
+          {schemas.map((raw, idx) => {
+            const valid = isValidJson(raw);
+            return (
+              <div
+                key={idx}
+                className="border border-rule bg-white p-3 space-y-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-forest">
+                    Extra Schema #{idx + 1}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`text-xs font-semibold ${
+                        valid ? "text-emerald-700" : "text-red-700"
+                      }`}
+                    >
+                      {valid ? "Valid JSON" : "Invalid JSON"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onChange(schemas.filter((_, i) => i !== idx))
+                      }
+                      className="text-xs font-semibold text-red-700 hover:underline cursor-pointer"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+                <textarea
+                  rows={5}
+                  value={raw}
+                  onChange={(e) => {
+                    const next = [...schemas];
+                    next[idx] = e.target.value;
+                    onChange(next);
+                  }}
+                  placeholder='{"@context":"https://schema.org","@type":"FAQPage",...}'
+                  className="w-full border border-rule bg-[#faf9f6] p-3 font-mono text-xs"
+                />
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 const pageSchemaOptions = [
   "WebSite",
   "WebPage",
@@ -1883,6 +2074,21 @@ export default function AdminClient({
                       className="w-full border border-rule bg-[#faf9f6] p-3 font-mono text-xs"
                     />
                   </div>
+                  <div className="sm:col-span-2">
+                    <MultiSchemaEditor
+                      title="Additional Blog Schemas (Multiple JSON-LD)"
+                      schemas={blogForm.seo?.extraSchemas || []}
+                      onChange={(next) =>
+                        setBlogForm({
+                          ...blogForm,
+                          seo: {
+                            ...blogForm.seo,
+                            extraSchemas: next,
+                          },
+                        })
+                      }
+                    />
+                  </div>
                 </div>
 
                 {/* Real-Time Google & Social Previews */}
@@ -2344,9 +2550,22 @@ export default function AdminClient({
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold uppercase text-forest">
-                    JSON-LD Page Schema
-                  </label>
+                  <div className="mb-1 flex items-center justify-between">
+                    <label className="block text-xs font-semibold uppercase text-forest">
+                      Primary JSON-LD Page Schema
+                    </label>
+                    <span
+                      className={`text-xs font-semibold ${
+                        isValidJson(currentPage.customSchema || "")
+                          ? "text-emerald-700"
+                          : "text-red-700"
+                      }`}
+                    >
+                      {isValidJson(currentPage.customSchema || "")
+                        ? "Valid JSON"
+                        : "Invalid JSON"}
+                    </span>
+                  </div>
                   <textarea
                     rows={8}
                     value={currentPage.customSchema}
@@ -2356,6 +2575,13 @@ export default function AdminClient({
                     className="w-full border border-rule bg-[#faf9f6] p-3 font-mono text-xs"
                   />
                 </div>
+                <MultiSchemaEditor
+                  title="Additional Page Schemas (Multiple JSON-LD)"
+                  schemas={currentPage.extraSchemas || []}
+                  onChange={(next) =>
+                    updateCurrentPage({ extraSchemas: next })
+                  }
+                />
                 <button type="submit" disabled={saving} className={solidBtn}>
                   {saving ? "Saving..." : "Save Page SEO & Schema"}
                 </button>

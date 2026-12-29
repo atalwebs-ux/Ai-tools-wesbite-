@@ -1,16 +1,39 @@
 import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { buildPageSchemas, readCmsDataAsync } from "@/lib/cms";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions | AI Tool Nest",
-  description: "Terms and Conditions for using AI Tool Nest (aitoolsnest.com).",
-};
+export const dynamic = "force-dynamic";
 
-export default function TermsPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const cms = await readCmsDataAsync();
+  const seo = cms.pages.find((p) => p.path === "/terms");
+  return {
+    title: seo?.title || "Terms & Conditions | AI Tool Nest",
+    description:
+      seo?.description ||
+      "Terms and Conditions for using AI Tool Nest (aitoolsnest.com).",
+    keywords: seo?.keywords,
+    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    alternates: { canonical: seo?.canonicalUrl || "/terms" },
+  };
+}
+
+export default async function TermsPage() {
+  const cms = await readCmsDataAsync();
+  const seo = cms.pages.find((p) => p.path === "/terms");
+  const schemas = buildPageSchemas(seo);
+
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
-      <Navbar />
+      {schemas.map((schema, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <Navbar categories={cms.categories} blogs={cms.blogs} />
 
       <main className="flex-1">
         <section className="border-b border-rule bg-sand py-12">

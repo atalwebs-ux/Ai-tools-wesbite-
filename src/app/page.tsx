@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { BlogPageClient } from "@/components/BlogPageClient";
 import { Footer } from "@/components/Footer";
-import { readCmsDataAsync } from "@/lib/cms";
+import { buildPageSchemas, readCmsDataAsync } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
@@ -24,14 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const cms = await readCmsDataAsync();
   const seo = cms.pages.find((p) => p.path === "/");
+  const schemas = buildPageSchemas(seo);
   return (
     <>
-      {seo?.customSchema && (
+      {schemas.map((schema, i) => (
         <script
+          key={i}
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: seo.customSchema }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
-      )}
+      ))}
       <div
         id="home"
         className="min-h-screen flex flex-col bg-ivory text-charcoal"

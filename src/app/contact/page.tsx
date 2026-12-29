@@ -1,21 +1,41 @@
-"use client";
-
-import React, { useState } from "react";
-import { MapPin, Clock, CheckCircle2 } from "lucide-react";
+import type { Metadata } from "next";
+import { MapPin, Clock } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { ContactFormClient } from "@/components/ContactFormClient";
+import { buildPageSchemas, readCmsDataAsync } from "@/lib/cms";
 
-export default function ContactPage() {
-  const [sent, setSent] = useState(false);
+export const dynamic = "force-dynamic";
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSent(true);
+export async function generateMetadata(): Promise<Metadata> {
+  const cms = await readCmsDataAsync();
+  const seo = cms.pages.find((p) => p.path === "/contact");
+  return {
+    title: seo?.title || "Contact Us | AI Tool Nest",
+    description:
+      seo?.description ||
+      "Reach out to AI Tool Nest for tool submissions, editorial inquiries, or workflow suggestions.",
+    keywords: seo?.keywords,
+    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    alternates: { canonical: seo?.canonicalUrl || "/contact" },
   };
+}
+
+export default async function ContactPage() {
+  const cms = await readCmsDataAsync();
+  const seo = cms.pages.find((p) => p.path === "/contact");
+  const schemas = buildPageSchemas(seo);
 
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
-      <Navbar />
+      {schemas.map((schema, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <Navbar categories={cms.categories} blogs={cms.blogs} />
 
       <main className="flex-1">
         <section className="border-b border-rule bg-sand py-12">
@@ -53,73 +73,7 @@ export default function ContactPage() {
           </div>
 
           <div className="lg:col-span-7 border border-rule bg-white p-6 sm:p-8">
-            {sent ? (
-              <div className="py-10 text-center space-y-3">
-                <CheckCircle2 className="w-10 h-10 text-forest mx-auto" />
-                <h3 className="font-display text-2xl font-bold text-forest">
-                  Message Received (Preview)
-                </h3>
-                <p className="text-sm text-muted">
-                  Thank you for reaching out to AI Tool Nest. This form is a
-                  frontend preview—no data is stored.
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="Alex Morgan"
-                      className="w-full h-11 px-3.5 border border-rule bg-ivory text-sm focus:outline-none focus:border-forest"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      placeholder="you@example.com"
-                      className="w-full h-11 px-3.5 border border-rule bg-ivory text-sm focus:outline-none focus:border-forest"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
-                    Subject
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Tool submission or editorial inquiry"
-                    className="w-full h-11 px-3.5 border border-rule bg-ivory text-sm focus:outline-none focus:border-forest"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">
-                    Message
-                  </label>
-                  <textarea
-                    rows={5}
-                    required
-                    placeholder="Tell us about your AI tool or topic idea..."
-                    className="w-full p-3.5 border border-rule bg-ivory text-sm focus:outline-none focus:border-forest"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="rounded-lg bg-[#F97316] hover:bg-[#EA580C] text-white px-6 py-3 text-sm font-semibold transition-colors cursor-pointer"
-                >
-                  Send Message
-                </button>
-              </form>
-            )}
+            <ContactFormClient />
           </div>
         </section>
       </main>

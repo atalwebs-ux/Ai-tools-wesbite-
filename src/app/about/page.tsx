@@ -3,17 +3,39 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { buildPageSchemas, readCmsDataAsync } from "@/lib/cms";
 
-export const metadata: Metadata = {
-  title: "About Us | AI Tool Nest",
-  description:
-    "Learn about AI Tool Nest — our editorial mission, hands-on testing methodology, and commitment to clear AI guidance.",
-};
+export const dynamic = "force-dynamic";
 
-export default function AboutPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const cms = await readCmsDataAsync();
+  const seo = cms.pages.find((p) => p.path === "/about");
+  return {
+    title: seo?.title || "About Us | AI Tool Nest",
+    description:
+      seo?.description ||
+      "Learn about AI Tool Nest — our editorial mission, hands-on testing methodology, and commitment to clear AI guidance.",
+    keywords: seo?.keywords,
+    robots: seo?.noIndex ? { index: false, follow: false } : undefined,
+    alternates: { canonical: seo?.canonicalUrl || "/about" },
+  };
+}
+
+export default async function AboutPage() {
+  const cms = await readCmsDataAsync();
+  const seo = cms.pages.find((p) => p.path === "/about");
+  const schemas = buildPageSchemas(seo);
+
   return (
     <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
-      <Navbar />
+      {schemas.map((schema, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
+      <Navbar categories={cms.categories} blogs={cms.blogs} />
 
       <main className="flex-1">
         <section className="border-b border-rule bg-sand py-12 sm:py-16">
