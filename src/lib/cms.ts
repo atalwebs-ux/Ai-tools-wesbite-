@@ -295,7 +295,7 @@ function buildDefaultData(): CmsData {
         seoTitle: `${a.title} | AI Tool Nest`,
         seoDescription: a.excerpt,
         seoKeywords: a.tags.join(", ").toLowerCase(),
-        canonicalUrl: `https://aitoolsnest.com/blog/${a.slug}`,
+        canonicalUrl: `https://aitoolsnest.com/blog/${a.categorySlug}/${a.slug}`,
         ogTitle: a.title,
         ogDescription: a.excerpt,
         robots: "index, follow",
@@ -481,7 +481,7 @@ async function importFromWordPressTables(): Promise<CmsData | null> {
           meta.rank_math_description || excerpt
         ),
         seoKeywords: meta.rank_math_focus_keyword || category.toLowerCase(),
-        canonicalUrl: `https://aitoolsnest.com/blog/${slug}`,
+        canonicalUrl: `https://aitoolsnest.com/blog/${slugify(category)}/${slug}`,
         ogTitle: decodeHtmlEntities(meta.rank_math_title || title),
         ogDescription: decodeHtmlEntities(
           meta.rank_math_description || excerpt
@@ -707,7 +707,10 @@ export function buildBlogSchemas(blog: CmsBlog): Record<string, unknown>[] {
       mainEntityOfPage: {
         "@type": "WebPage",
         "@id":
-          blog.seo?.canonicalUrl || `https://aitoolsnest.com/blog/${blog.id}`,
+          blog.seo?.canonicalUrl ||
+          `https://aitoolsnest.com/blog/${
+            blog.categorySlug || slugify(blog.category) || "ai-tools"
+          }/${blog.id}`,
       },
     };
   });

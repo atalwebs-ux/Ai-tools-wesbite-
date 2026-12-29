@@ -14,6 +14,7 @@ import {
   Wrench,
 } from "lucide-react";
 import type { CmsBlog, CmsCategory } from "@/lib/cms";
+import { getBlogPath } from "@/lib/blogUrl";
 import {
   CmsBlogThumbnail,
   EditorialHeroIllustration,
@@ -181,7 +182,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
               className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
             >
               <Link
-                href={`/blog/${article.id}`}
+                href={getBlogPath(article)}
                 className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
               >
                 <CmsBlogThumbnail
@@ -194,7 +195,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
                     {article.category}
                   </span>
-                  <Link href={`/blog/${article.id}`}>
+                  <Link href={getBlogPath(article)}>
                     <h3 className="mt-2 font-display text-lg font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                       {article.title}
                     </h3>
@@ -209,7 +210,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                     By {article.author} · {article.date}
                   </span>
                   <Link
-                    href={`/blog/${article.id}`}
+                    href={getBlogPath(article)}
                     className="font-semibold text-forest inline-flex items-center gap-1 hover:underline"
                   >
                     Read More <ArrowRight className="w-3.5 h-3.5" />
@@ -248,7 +249,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
               className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
             >
               <Link
-                href={`/blog/${article.id}`}
+                href={getBlogPath(article)}
                 className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
               >
                 <CmsBlogThumbnail
@@ -261,7 +262,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
                     {article.category}
                   </span>
-                  <Link href={`/blog/${article.id}`}>
+                  <Link href={getBlogPath(article)}>
                     <h3 className="mt-1.5 font-display text-lg font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                       {article.title}
                     </h3>
@@ -312,7 +313,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                 className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
               >
                 <Link
-                  href={`/blog/${article.id}`}
+                  href={getBlogPath(article)}
                   className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
                 >
                   <CmsBlogThumbnail
@@ -325,7 +326,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
                       {article.category} · {article.stage || stageLabels[idx]}
                     </span>
-                    <Link href={`/blog/${article.id}`}>
+                    <Link href={getBlogPath(article)}>
                       <h3 className="mt-1.5 font-display text-lg font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                         {article.title}
                       </h3>
@@ -339,7 +340,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                       By {article.author} · {article.date}
                     </span>
                     <Link
-                      href={`/blog/${article.id}`}
+                      href={getBlogPath(article)}
                       className="font-semibold text-forest inline-flex items-center gap-1 hover:underline"
                     >
                       Read More <ArrowRight className="w-3.5 h-3.5" />
@@ -384,7 +385,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
               className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
             >
               <Link
-                href={`/blog/${article.id}`}
+                href={getBlogPath(article)}
                 className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
               >
                 <CmsBlogThumbnail
@@ -397,7 +398,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                   <span className="text-[10.5px] font-semibold uppercase tracking-wider text-bronze">
                     {article.category}
                   </span>
-                  <Link href={`/blog/${article.id}`}>
+                  <Link href={getBlogPath(article)}>
                     <h3 className="mt-1 font-display text-base font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                       {article.title}
                     </h3>
@@ -409,7 +410,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                 <div className="mt-4 pt-3 border-t border-rule flex items-center justify-between text-[11px] text-muted">
                   <span>{article.date}</span>
                   <Link
-                    href={`/blog/${article.id}`}
+                    href={getBlogPath(article)}
                     className="font-semibold text-forest hover:underline"
                   >
                     Read
@@ -454,7 +455,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                 className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
               >
                 <Link
-                  href={`/blog/${article.id}`}
+                  href={getBlogPath(article)}
                   className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
                 >
                   <CmsBlogThumbnail
@@ -467,7 +468,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                     <span className="text-[10.5px] font-semibold uppercase tracking-wider text-bronze">
                       {article.category}
                     </span>
-                    <Link href={`/blog/${article.id}`}>
+                    <Link href={getBlogPath(article)}>
                       <h3 className="mt-1 font-display text-base font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                         {article.title}
                       </h3>
@@ -478,7 +479,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                   </div>
                   <div className="mt-4 pt-3 border-t border-rule">
                     <Link
-                      href={`/blog/${article.id}`}
+                      href={getBlogPath(article)}
                       className="text-xs font-semibold text-forest inline-flex items-center gap-1 hover:underline"
                     >
                       Read Guide <ArrowRight className="w-3.5 h-3.5" />
@@ -537,7 +538,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
                 {group.articles.map((art) => (
                   <Link
                     key={art.id}
-                    href={`/blog/${art.id}`}
+                    href={getBlogPath(art)}
                     className="block text-xs font-medium text-charcoal hover:text-forest hover:underline leading-snug border-b border-rule/60 last:border-b-0 pb-2.5 last:pb-0"
                   >
                     {art.title}
@@ -601,7 +602,7 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
               {popularCards.map((article, idx) => (
                 <Link
                   key={article.id}
-                  href={`/blog/${article.id}`}
+                  href={getBlogPath(article)}
                   className="py-4 flex items-start gap-4 group hover:bg-sand/50 px-2 -mx-2 transition-colors"
                 >
                   <span className="font-display text-2xl font-bold text-bronze/75 leading-none w-9 shrink-0">

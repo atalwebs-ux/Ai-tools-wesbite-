@@ -16,6 +16,7 @@ import {
   User,
 } from "lucide-react";
 import type { CmsBlog } from "@/lib/cms";
+import { getBlogPath } from "@/lib/blogUrl";
 import { CmsBlogThumbnail } from "./ArticleThumbnails";
 
 interface BlogDetailClientProps {
@@ -279,7 +280,7 @@ export function BlogDetailClient({
                 {relatedArticles.map((rel) => (
                   <Link
                     key={rel.id}
-                    href={`/blog/${rel.id}`}
+                    href={getBlogPath(rel)}
                     className="block py-3 first:pt-0 last:pb-0 group"
                   >
                     <span className="text-[10.5px] font-semibold uppercase tracking-wider text-bronze">

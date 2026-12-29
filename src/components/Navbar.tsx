@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronDown, Layers, Menu, Search, X, ArrowRight } from "lucide-react";
 import { ALL_ARTICLES, CATEGORIES } from "@/data/blogData";
 import type { CmsBlog, CmsCategory } from "@/lib/cms";
+import { getBlogPath } from "@/lib/blogUrl";
 
 export function BrandLogo({ dark = false }: { dark?: boolean }) {
   return (
@@ -313,7 +314,7 @@ export function Navbar({ categories, blogs }: NavbarProps) {
                 searchResults.map((article) => (
                   <Link
                     key={article.id}
-                    href={`/blog/${article.id}`}
+                    href={getBlogPath(article)}
                     onClick={() => setSearchOpen(false)}
                     className="flex items-center justify-between gap-3 p-3 bg-white border border-rule hover:border-forest transition-colors group"
                   >

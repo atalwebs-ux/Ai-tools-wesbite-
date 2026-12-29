@@ -6,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { CmsBlogThumbnail } from "@/components/ArticleThumbnails";
 import { readCmsDataAsync, slugify } from "@/lib/cms";
+import { getBlogPath } from "@/lib/blogUrl";
 
 export const dynamic = "force-dynamic";
 
@@ -123,7 +124,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   className="border border-rule bg-white flex flex-col group hover:border-forest transition-colors"
                 >
                   <Link
-                    href={`/blog/${article.id}`}
+                    href={getBlogPath(article)}
                     className="aspect-[1200/630] w-full overflow-hidden border-b border-rule block"
                   >
                     <CmsBlogThumbnail
@@ -136,7 +137,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-bronze">
                         {article.category}
                       </span>
-                      <Link href={`/blog/${article.id}`}>
+                      <Link href={getBlogPath(article)}>
                         <h2 className="mt-1.5 font-display text-lg font-bold text-charcoal group-hover:text-forest leading-snug line-clamp-2">
                           {article.title}
                         </h2>
@@ -150,7 +151,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                         {article.date} · {article.time} min read
                       </span>
                       <Link
-                        href={`/blog/${article.id}`}
+                        href={getBlogPath(article)}
                         className="font-semibold text-forest inline-flex items-center gap-1 hover:underline"
                       >
                         Read More <ArrowRight className="w-3.5 h-3.5" />

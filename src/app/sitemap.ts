@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { readCmsDataAsync } from "@/lib/cms";
+import { getBlogPath } from "@/lib/blogUrl";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogEntries: MetadataRoute.Sitemap = cms.blogs
     .filter((b) => b.id && !b.seo?.noIndex)
     .map((blog) => ({
-      url: `${baseUrl}/blog/${blog.id}`,
+      url: `${baseUrl}${getBlogPath(blog)}`,
       lastModified: parseDate(blog.updatedDate || blog.date),
       changeFrequency: "weekly",
       priority: 0.8,

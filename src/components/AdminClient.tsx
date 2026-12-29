@@ -12,13 +12,7 @@ import type {
   PageSeoConfig,
 } from "@/lib/cms";
 
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/(^-|-$)/g, "");
-}
+import { getBlogPath, slugifyText as slugify } from "@/lib/blogUrl";
 import { BrandLogo } from "@/components/Navbar";
 
 const RichTextEditor = dynamic(() => import("@/components/RichTextEditor"), {
@@ -785,7 +779,7 @@ export default function AdminClient({
                                 Edit Content &amp; SEO
                               </button>
                               <Link
-                                href={`/blog/${b.id}`}
+                                href={getBlogPath(b)}
                                 className="border border-rule px-3 py-1 text-xs font-semibold text-muted hover:text-forest"
                               >
                                 View
@@ -875,7 +869,7 @@ export default function AdminClient({
                             <p className="font-semibold text-forest">
                               {b.title}
                             </p>
-                            <p className="text-xs text-muted">/blog/{b.id}</p>
+                            <p className="text-xs text-muted">{getBlogPath(b)}</p>
                           </td>
                           <td className="px-5 py-3.5 text-muted">
                             {b.category}
@@ -903,7 +897,7 @@ export default function AdminClient({
                                 Edit Content &amp; SEO
                               </button>
                               <Link
-                                href={`/blog/${b.id}`}
+                                href={getBlogPath(b)}
                                 className="border border-rule px-3 py-1 text-xs font-semibold text-muted hover:text-forest"
                               >
                                 View Live
@@ -991,8 +985,7 @@ export default function AdminClient({
                       className="min-h-11 w-full border border-rule bg-[#faf9f6] px-3 text-sm"
                     />
                     <p className="mt-1 text-xs text-muted">
-                      Live URL: <code>/blog/{previewSlug}</code> (Category:{" "}
-                      <code>/{previewCatSlug}</code>)
+                      Live URL: <code>/blog/{previewCatSlug}/{previewSlug}</code>
                     </p>
                   </div>
                   <div className="sm:col-span-2">
@@ -1899,7 +1892,7 @@ export default function AdminClient({
                       Real-Time Google Search Result Preview
                     </p>
                     <p className="mt-2 text-xs text-emerald-800">
-                      aitoolsnest.com › blog › {previewSlug}
+                      aitoolsnest.com › blog › {previewCatSlug} › {previewSlug}
                     </p>
                     <p className="mt-1 text-lg font-medium text-[#1a0dab]">
                       {blogForm.seo?.seoTitle ||
