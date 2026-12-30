@@ -17,17 +17,11 @@ export function BrandLogo({ dark = false }: { dark?: boolean }) {
         dark ? "text-ivory" : "text-forest"
       }`}
     >
-      <span
-        className={`grid size-10 place-items-center overflow-hidden sm:size-11 rounded-xl ${
-          dark ? "bg-white/95 p-0.5" : "bg-white p-0.5 shadow-sm ring-1 ring-black/5"
-        }`}
-      >
-        <img
-          src="/ai-nest-logo.png"
-          alt="AI Tool Nest Logo"
-          className="h-full w-full object-contain"
-        />
-      </span>
+      <img
+        src="/ai-nest-logo.png"
+        alt="AI Tool Nest Logo"
+        className="h-10 w-10 sm:h-11 sm:w-11 shrink-0 object-contain"
+      />
       <span className="font-display text-[19px] font-bold leading-none tracking-[-0.03em] sm:text-[23px]">
         AI Tool <span className="text-[#F97316]">Nest</span>
         <span className="text-[15px] text-[#F97316]">.</span>
