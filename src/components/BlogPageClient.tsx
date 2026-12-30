@@ -72,10 +72,9 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
   const stageLabels = ["Plan", "Build", "Scale"] as const;
   const discoverCards = takeUnique(blogs, 4);
   const tutorialCards = takeUnique(blogs, 4);
-  const popularCards = takeUnique(
-    [...blogs].sort((a, b) => (b.reads || 0) - (a.reads || 0)),
-    5
-  );
+  const popularCards = [...blogs]
+    .sort((a, b) => (b.reads || 0) - (a.reads || 0))
+    .slice(0, 5);
 
   const teamGroups = categories
     .map((cat) => {
