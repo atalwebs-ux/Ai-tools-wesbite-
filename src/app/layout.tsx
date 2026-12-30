@@ -19,6 +19,14 @@ export const metadata: Metadata = {
   title: "AI Tool Nest | AI Tools, Guides, Comparisons & Workflows",
   description:
     "Discover practical AI tools, step-by-step tutorials, honest comparisons, and smart automation workflows for builders, teams, and creators.",
+  icons: {
+    icon: [
+      { url: "/ai-nest-logo.png", type: "image/png" },
+      { url: "/icon.png", type: "image/png" },
+    ],
+    shortcut: "/ai-nest-logo.png",
+    apple: "/ai-nest-logo.png",
+  },
 };
 
 export default function RootLayout({
