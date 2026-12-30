@@ -53,43 +53,52 @@ export function BlogPageClient({ blogs, categories }: BlogPageClientProps) {
     setEmail("");
   };
 
-  const featuredList = blogs.filter((b) => b.featured);
-  const featuredCards = (featuredList.length >= 3 ? featuredList : blogs).slice(
-    0,
-    3
-  );
-  const latestCards = blogs.slice(0, 6);
-  const stageCards = blogs.slice(0, 3);
-  const stageLabels = ["Plan", "Build", "Scale"] as const;
-  const discoverCards = blogs.slice(2, 6).length >= 4 ? blogs.slice(2, 6) : blogs.slice(0, 4);
-  const tutorialCards = blogs.slice(0, 4);
-  const popularCards = [...blogs]
-    .sort((a, b) => (b.reads || 0) - (a.reads || 0))
-    .slice(0, 5);
+  const usedIds = new Set<string>();
+  const takeUnique = (pool: CmsBlog[], count: number): CmsBlog[] => {
+    const picked: CmsBlog[] = [];
+    for (const item of pool) {
+      if (picked.length >= count) break;
+      if (!item?.id || usedIds.has(item.id)) continue;
+      usedIds.add(item.id);
+      picked.push(item);
+    }
+    return picked;
+  };
 
-  const teamGroups = categories.map((cat, idx) => {
-    const matching = blogs.filter(
-      (b) => b.category.toLowerCase() === cat.label.toLowerCase()
-    );
-    const fallbackPool = blogs.slice((idx * 2) % Math.max(blogs.length, 1));
-    const groupArticles = (
-      matching.length >= 2
-        ? matching
-        : matching.length > 0
-          ? matching
-          : fallbackPool.length > 0
-            ? fallbackPool
-            : blogs
-    ).slice(0, 2);
-    const fallbackArticle = groupArticles[0] || blogs[0];
-    return {
-      name: cat.label,
-      slug: cat.slug,
-      image: fallbackArticle?.image || "directory",
-      imageAlt: fallbackArticle?.imageAlt || cat.label,
-      articles: groupArticles,
-    };
-  });
+  const featuredList = blogs.filter((b) => b.featured);
+  const featuredCards = takeUnique([...featuredList, ...blogs], 3);
+  const latestCards = takeUnique(blogs, 6);
+  const stageCards = takeUnique(blogs, 3);
+  const stageLabels = ["Plan", "Build", "Scale"] as const;
+  const discoverCards = takeUnique(blogs, 4);
+  const tutorialCards = takeUnique(blogs, 4);
+  const popularCards = takeUnique(
+    [...blogs].sort((a, b) => (b.reads || 0) - (a.reads || 0)),
+    5
+  );
+
+  const teamGroups = categories
+    .map((cat) => {
+      const matching = blogs.filter(
+        (b) =>
+          b.category.toLowerCase() === cat.label.toLowerCase() ||
+          b.categorySlug === cat.slug
+      );
+      let groupArticles = takeUnique(matching, 2);
+      if (groupArticles.length === 0) {
+        groupArticles = takeUnique(blogs, 1);
+      }
+      if (groupArticles.length === 0) return null;
+      const leadArticle = groupArticles[0];
+      return {
+        name: cat.label,
+        slug: cat.slug,
+        image: leadArticle.image || "directory",
+        imageAlt: leadArticle.imageAlt || cat.label,
+        articles: groupArticles,
+      };
+    })
+    .filter((g): g is NonNullable<typeof g> => g !== null);
 
   return (
     <main id="main" className="flex-1">
