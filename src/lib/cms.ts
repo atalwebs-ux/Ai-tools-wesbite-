@@ -659,7 +659,22 @@ export function getPageSeo(pagePath: string): PageSeoConfig | undefined {
   return data.pages.find((p) => p.path === pagePath);
 }
 
+export function resolveOgImageUrl(rawImage?: string): string {
+  const val = (rawImage || "").trim();
+  if (!val) return "https://aitoolsnest.com/ai-nest-logo.png";
+  if (/^https?:\/\//i.test(val)) {
+    return val
+      .replace(/^http:\/\/(www\.)?aitoolsnest\.com/i, "https://aitoolsnest.com")
+      .replace(/^https:\/\/www\.aitoolsnest\.com/i, "https://aitoolsnest.com");
+  }
+  if (val.startsWith("/")) {
+    return `https://aitoolsnest.com${val}`;
+  }
+  return "https://aitoolsnest.com/ai-nest-logo.png";
+}
+
 export function buildBlogSchemas(blog: CmsBlog): Record<string, unknown>[] {
+  const ogImageUrl = resolveOgImageUrl(blog.seo?.ogImage || blog.image);
   const types = blog.seo?.schemaTypes?.length
     ? blog.seo.schemaTypes
     : [blog.seo?.schemaType || "BlogPosting"];
@@ -699,6 +714,7 @@ export function buildBlogSchemas(blog: CmsBlog): Record<string, unknown>[] {
       "@type": t,
       headline: blog.seo?.seoTitle || blog.title,
       description: blog.seo?.seoDescription || blog.intro,
+      image: ogImageUrl,
       keywords: blog.seo?.seoKeywords,
       author: { "@type": "Person", name: blog.author },
       datePublished: blog.date,

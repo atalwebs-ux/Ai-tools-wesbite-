@@ -3,7 +3,12 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { BlogDetailClient } from "@/components/BlogDetailClient";
-import { buildBlogSchemas, readCmsDataAsync, slugify } from "@/lib/cms";
+import {
+  buildBlogSchemas,
+  readCmsDataAsync,
+  resolveOgImageUrl,
+  slugify,
+} from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +33,11 @@ export async function generateMetadata({
   const canonical =
     article.seo?.canonicalUrl ||
     `https://aitoolsnest.com/blog/${catSlug}/${article.id}`;
+  const ogTitle =
+    article.seo?.ogTitle || article.seo?.seoTitle || article.title;
+  const ogDescription =
+    article.seo?.ogDescription || article.seo?.seoDescription || article.intro;
+  const ogImage = resolveOgImageUrl(article.seo?.ogImage || article.image);
 
   return {
     title: article.seo?.seoTitle || `${article.title} | AI Tool Nest`,
@@ -37,6 +47,27 @@ export async function generateMetadata({
     robots: article.seo?.noIndex
       ? { index: false, follow: false }
       : { index: true, follow: true },
+    openGraph: {
+      type: "article",
+      title: ogTitle,
+      description: ogDescription,
+      url: canonical,
+      siteName: "AI Tool Nest",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: article.imageAlt || article.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: ogTitle,
+      description: ogDescription,
+      images: [ogImage],
+    },
   };
 }
 

@@ -2022,6 +2022,7 @@ export default function AdminClient({
                           seo: { ...blogForm.seo, ogImage: e.target.value },
                         })
                       }
+                      placeholder="Auto-uses Featured Image if left blank"
                       className="min-h-11 w-full border border-rule bg-[#faf9f6] px-3 text-sm"
                     />
                   </div>
